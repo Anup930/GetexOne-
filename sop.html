@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gretex One Seluction — HRMS SOP v1.0</title>
+    <!-- Google Font: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                            950: '#1e1b4b',
+                        },
+                        slate: {
+                            850: '#151e2e',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'float-slow': 'float 8s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                            '50%': { opacity: 0.7, transform: 'scale(1.15)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom animations and transitions */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Accordion smooth height animation */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .accordion-item.open .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .accordion-chevron {
+            transition: transform 0.3s ease;
+        }
+        .accordion-item.open .accordion-chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Glowing timeline connector */
+        .timeline-line {
+            background: linear-gradient(to bottom, #6366f1 0%, #3b82f6 50%, #10b981 100%);
+        }
+
+        /* Custom checkbox styling */
+        .sop-checkbox:checked + div {
+            background-color: #4f46e5;
+            border-color: #4f46e5;
+        }
+        .sop-checkbox:checked + div svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .sop-checkbox:checked ~ span.check-label {
+            text-decoration: line-through;
+            opacity: 0.65;
+        }
+
+        /* Subtle grid background */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .dark .bg-grid-pattern {
+            background-image: radial-gradient(rgba(129, 140, 248, 0.12) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        /* Modal transitions */
+        #diagramModal {
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+        #diagramModal.hidden-modal {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #diagramModal.visible-modal {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        /* Print-friendly Corporate Document CSS */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                font-size: 10pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .accordion-content {
+                grid-template-rows: 1fr !important;
+            }
+            .accordion-item {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid #cbd5e1 !important;
+                box-shadow: none !important;
+                margin-bottom: 16px !important;
+                background: #ffffff !important;
+            }
+            .reveal {
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .print-header {
+                display: block !important;
+            }
+            header.sticky {
+                position: static !important;
+                border-bottom: 2px solid #1e293b;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-brand-500 selection:text-white">
+
+    <!-- Live SOP Reading Progress Bar -->
+    <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-slate-200/70 dark:bg-slate-800/70 no-print">
+        <div id="readingProgressBar" class="h-full w-0 bg-gradient-to-r from-brand-600 via-blue-500 to-emerald-500 transition-[width] duration-100 ease-out shadow-[0_0_10px_rgba(99,102,241,0.6)]"></div>
+    </div>
+
+    <!-- Print-only Document Header -->
+    <div class="hidden print-header px-8 py-4 border-b-2 border-slate-800 mb-4">
+        <div class="flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-bold text-slate-900">GRETEX ONE SELUCTION — HRMS STANDARD OPERATING PROCEDURE</h1>
+                <p class="text-xs text-slate-600">Doc ID: GOS-HR-SOP-001 | Version: 1.0 | Entities: GCSL, GSBL, GIL & Future Entities</p>
+            </div>
+            <div class="text-right text-xs text-slate-600">
+                <p><strong>Owner:</strong> Anup Kumar Singh</p>
+                <p><strong>Status:</strong> Ready for HOD Sign-off</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sticky Top Navbar -->
+    <header class="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors duration-300 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Logo & Version -->
+                <a href="#" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-blue-600 flex items-center justify-center shadow-lg shadow-brand-500/25 group-hover:scale-105 transition-transform">
+                        <!-- Custom Brand SVG Logo -->
+                        <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">Gretex One Seluction</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300 border border-brand-200 dark:border-brand-700/50">SOP v1.0</span>
+                        </div>
+                        <span class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5 hidden sm:inline">In-House HRMS • GCSL • GSBL • GIL</span>
+                    </div>
+                </a>
+
+                <!-- Live SOP Checklist Progress Pill (Desktop) -->
+                <div class="hidden lg:flex items-center gap-3 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+                    <span class="text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="nav_progress">SOP Completion</span>
+                    <div class="w-28 h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div id="navCompletionBar" class="h-full w-0 bg-gradient-to-r from-brand-500 to-emerald-500 transition-all duration-300"></div>
+                    </div>
+                    <span id="navCompletionText" class="text-xs font-bold text-brand-600 dark:text-brand-400 w-9 text-right">0%</span>
+                </div>
+
+                <!-- Controls: Bilingual Toggle, Dark/Light Mode, Print PDF -->
+                <div class="flex items-center gap-2">
+                    <!-- Bilingual Toggle -->
+                    <button id="langToggle" onclick="toggleLanguage()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer" title="Switch Language / Bhasha Badlein">
+                        <svg class="w-3.5 h-3.5 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                        </svg>
+                        <span id="langLabel">EN</span>
+                    </button>
+
+                    <!-- Dark / Light Mode Toggle -->
+                    <button id="themeToggle" onclick="toggleTheme()" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer" aria-label="Toggle Dark Mode">
+                        <!-- Sun Icon (shown in dark mode) -->
+                        <svg class="w-4 h-4 hidden dark:block text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        <!-- Moon Icon (shown in light mode) -->
+                        <svg class="w-4 h-4 block dark:hidden text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Print / Export PDF Button -->
+                    <button onclick="window.print()" class="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-md shadow-brand-500/20 transition-all cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+                        </svg>
+                        <span data-i18n="btn_print">Export PDF</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative">
+        <!-- Hero Section -->
+        <section class="relative overflow-hidden bg-grid-pattern border-b border-slate-200 dark:border-slate-800/80 pt-10 pb-16 lg:pt-16 lg:pb-20">
+            <!-- Decorative ambient blobs -->
+            <div class="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-brand-500/15 dark:bg-brand-500/10 rounded-full blur-3xl"></div>
+            <div class="pointer-events-none absolute top-1/2 -right-24 w-96 h-96 bg-blue-500/15 dark:bg-blue-500/10 rounded-full blur-3xl"></div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                    <!-- Left Copy + Document Control Card -->
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-700/50 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                            </span>
+                            <span data-i18n="hero_badge">Enterprise Standard Operating Procedure • Active</span>
+                        </div>
+
+                        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+                            <span data-i18n="hero_title_1">Gretex One Seluction</span>
+                            <span class="block bg-gradient-to-r from-brand-600 via-blue-600 to-emerald-500 bg-clip-text text-transparent mt-1" data-i18n="hero_title_2">Hire-to-Retire HRMS SOP</span>
+                        </h1>
+
+                        <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed" data-i18n="hero_desc">
+                            Comprehensive operational playbook governing end-to-end employee lifecycle management across GCSL, GSBL, GIL, and future group entities—ensuring statutory compliance, audit readiness, and zero-friction HR service delivery.
+                        </p>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-3 pt-1 no-print">
+                            <a href="#stages" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 hover:-translate-y-0.5 transition-all">
+                                <span data-i18n="hero_cta">Explore 7 SOP Stages</span>
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                            </a>
+                            <button onclick="expandAllStages(true)" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm border border-slate-200 dark:border-slate-700 transition-all cursor-pointer">
+                                <span data-i18n="btn_expand_all">Expand All</span>
+                            </button>
+                            <button onclick="window.print()" class="sm:hidden inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-800 text-white font-semibold text-sm cursor-pointer">
+                                <span data-i18n="btn_print">Export PDF</span>
+                            </button>
+                        </div>
+
+                        <!-- SOP Document Control Metadata Card -->
+                        <div class="mt-6 rounded-2xl bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none overflow-hidden">
+                            <div class="px-5 py-3 bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700/80 flex items-center justify-between">
+                                <span class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                    <span data-i18n="doc_control_title">Document Control Metadata</span>
+                                </span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border border-amber-200 dark:border-amber-700/50" data-i18n="doc_status">Ready for HOD Sign-off</span>
+                            </div>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 p-4 gap-y-4 sm:gap-y-0">
+                                <div class="sm:pr-4">
+                                    <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold" data-i18n="meta_doc_id">Doc ID</p>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5 font-mono">GOS-HR-SOP-001</p>
+                                </div>
+                                <div class="sm:px-4">
+                                    <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold" data-i18n="meta_owner">Process Owner</p>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">Anup Kumar Singh</p>
+                                </div>
+                                <div class="sm:px-4">
+                                    <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold" data-i18n="meta_entities">Entities</p>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5">GCSL / GSBL / GIL+</p>
+                                </div>
+                                <div class="sm:pl-4">
+                                    <p class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold" data-i18n="meta_review">Review Cycle</p>
+                                    <p class="text-sm font-bold text-slate-900 dark:text-white mt-0.5" data-i18n="meta_review_val">Quarterly Audit</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Custom Isometric SVG Hero Illustration -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-full max-w-md animate-float">
+                            <div class="absolute inset-0 bg-gradient-to-tr from-brand-500/20 to-emerald-400/20 rounded-3xl blur-2xl"></div>
+                            <div class="relative rounded-3xl bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border border-slate-200/80 dark:border-slate-700/80 p-5 shadow-2xl">
+                                <svg viewBox="0 0 420 340" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Base Isometric Platform -->
+                                    <path d="M210 295L50 215L210 135L370 215L210 295Z" fill="#EEF2FF" class="dark:fill-slate-800" stroke="#6366F1" stroke-opacity="0.35" stroke-width="1.5"/>
+                                    <path d="M50 215V228L210 308L370 228V215L210 295L50 215Z" fill="#C7D2FE" class="dark:fill-slate-900"/>
+                                    <!-- Inner Platform Ring -->
+                                    <path d="M210 265L100 210L210 155L320 210L210 265Z" fill="#6366F1" fill-opacity="0.08" stroke="#6366F1" stroke-dasharray="4 4" stroke-width="1.2"/>
+
+                                    <!-- Central HRMS Core Tower -->
+                                    <g transform="translate(160, 72)">
+                                        <rect x="0" y="20" width="100" height="115" rx="14" fill="url(#coreGrad)" stroke="#4F46E5" stroke-width="1.5"/>
+                                        <rect x="12" y="36" width="76" height="14" rx="4" fill="white" fill-opacity="0.9"/>
+                                        <rect x="18" y="40" width="32" height="6" rx="3" fill="#4F46E5"/>
+                                        <circle cx="76" cy="43" r="3" fill="#10B981"/>
+                                        <!-- Mini Analytics Bars -->
+                                        <rect x="14" y="62" width="14" height="32" rx="3" fill="white" fill-opacity="0.45"/>
+                                        <rect x="34" y="54" width="14" height="40" rx="3" fill="white" fill-opacity="0.7"/>
+                                        <rect x="54" y="48" width="14" height="46" rx="3" fill="#10B981"/>
+                                        <rect x="74" y="66" width="14" height="28" rx="3" fill="white" fill-opacity="0.6"/>
+                                        <!-- Status Pill -->
+                                        <rect x="14" y="106" width="72" height="16" rx="8" fill="#1E1B4B" fill-opacity="0.45"/>
+                                        <circle cx="25" cy="114" r="3.5" fill="#34D399"/>
+                                        <rect x="34" y="111.5" width="42" height="5" rx="2.5" fill="white" fill-opacity="0.9"/>
+                                        <!-- Top Emblem -->
+                                        <circle cx="50" cy="16" r="16" fill="#4F46E5" stroke="white" stroke-width="3"/>
+                                        <path d="M43 16L48 21L58 11" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </g>
+
+                                    <!-- Left Floating Card: Payroll & PF/ESI -->
+                                    <g class="animate-float-slow" transform="translate(22, 108)">
+                                        <rect x="0" y="0" width="110" height="64" rx="12" fill="white" class="dark:fill-slate-800" stroke="#CBD5E1" stroke-width="1.2" filter="url(#shadow)"/>
+                                        <rect x="12" y="12" width="24" height="24" rx="6" fill="#DCFCE7"/>
+                                        <text x="24" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#15803D">₹</text>
+                                        <rect x="44" y="14" width="52" height="6" rx="3" fill="#334155" class="dark:fill-slate-200"/>
+                                        <rect x="44" y="25" width="38" height="5" rx="2.5" fill="#94A3B8"/>
+                                        <rect x="12" y="45" width="86" height="7" rx="3.5" fill="#E2E8F0" class="dark:fill-slate-700"/>
+                                        <rect x="12" y="45" width="68" height="7" rx="3.5" fill="#10B981"/>
+                                    </g>
+
+                                    <!-- Right Floating Card: SLA Ticket Hub -->
+                                    <g class="animate-float" transform="translate(284, 72)">
+                                        <rect x="0" y="0" width="116" height="66" rx="12" fill="white" class="dark:fill-slate-800" stroke="#CBD5E1" stroke-width="1.2" filter="url(#shadow)"/>
+                                        <circle cx="22" cy="24" r="10" fill="#DBEAFE"/>
+                                        <circle cx="22" cy="24" r="4" fill="#2563EB"/>
+                                        <rect x="40" y="14" width="60" height="6" rx="3" fill="#334155" class="dark:fill-slate-200"/>
+                                        <rect x="40" y="25" width="44" height="5" rx="2.5" fill="#94A3B8"/>
+                                        <rect x="12" y="44" width="44" height="12" rx="6" fill="#FEF3C7"/>
+                                        <text x="34" y="53" text-anchor="middle" font-size="7" font-weight="700" fill="#B45309">SLA 24H</text>
+                                        <rect x="62" y="44" width="42" height="12" rx="6" fill="#E0E7FF"/>
+                                        <text x="83" y="53" text-anchor="middle" font-size="7" font-weight="700" fill="#4338CA">AUTO</text>
+                                    </g>
+
+                                    <!-- Bottom Right Floating Badge: 3 Entities -->
+                                    <g transform="translate(268, 224)">
+                                        <rect x="0" y="0" width="118" height="44" rx="10" fill="white" class="dark:fill-slate-800" stroke="#CBD5E1" stroke-width="1.2" filter="url(#shadow)"/>
+                                        <circle cx="20" cy="22" r="9" fill="#6366F1"/>
+                                        <text x="20" y="25" text-anchor="middle" font-size="6.5" font-weight="800" fill="white">GC</text>
+                                        <circle cx="34" cy="22" r="9" fill="#2563EB" stroke="white" stroke-width="1.5"/>
+                                        <text x="34" y="25" text-anchor="middle" font-size="6.5" font-weight="800" fill="white">GS</text>
+                                        <circle cx="48" cy="22" r="9" fill="#10B981" stroke="white" stroke-width="1.5"/>
+                                        <text x="48" y="25" text-anchor="middle" font-size="6.5" font-weight="800" fill="white">GI</text>
+                                        <text x="82" y="20" text-anchor="middle" font-size="8" font-weight="700" fill="#0F172A" class="dark:fill-white">Multi-Entity</text>
+                                        <text x="82" y="30" text-anchor="middle" font-size="7" font-weight="600" fill="#10B981">Synced Live</text>
+                                    </g>
+
+                                    <!-- Connecting Dashed Lines -->
+                                    <path d="M132 140L160 150" stroke="#10B981" stroke-width="2" stroke-dasharray="4 4"/>
+                                    <path d="M260 130L284 110" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4 4"/>
+                                    <path d="M260 190L290 224" stroke="#6366F1" stroke-width="2" stroke-dasharray="4 4"/>
+
+                                    <defs>
+                                        <linearGradient id="coreGrad" x1="0" y1="20" x2="100" y2="135" gradientUnits="userSpaceOnUse">
+                                            <stop stop-color="#4F46E5"/>
+                                            <stop offset="1" stop-color="#2563EB"/>
+                                        </linearGradient>
+                                        <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+                                            <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.1"/>
+                                        </filter>
+                                    </defs>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Overall Interactive Completion Dashboard Strip -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20 no-print">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-lg p-5 sm:p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-2xl bg-brand-100 dark:bg-brand-900/40 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </div>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white" data-i18n="tracker_title">Interactive SOP Audit Checklist Progress</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                            <span id="checkedCount">0</span> / <span id="totalCount">28</span> <span data-i18n="tracker_sub">action items verified across 7 Hire-to-Retire stages</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="w-full md:w-72 flex items-center gap-3">
+                    <div class="flex-1 h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden border border-slate-200 dark:border-slate-700">
+                        <div id="mainCompletionBar" class="h-full w-0 bg-gradient-to-r from-brand-600 via-blue-500 to-emerald-500 transition-all duration-500 rounded-full"></div>
+                    </div>
+                    <span id="mainCompletionText" class="text-sm font-extrabold text-brand-600 dark:text-brand-400 w-11 text-right">0%</span>
+                    <button onclick="resetChecklist()" class="text-xs font-semibold text-slate-400 hover:text-rose-500 transition-colors cursor-pointer" title="Reset Checklist">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7 Hire-to-Retire Stages Section -->
+        <section id="stages" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10 reveal">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-brand-600 dark:text-brand-400 mb-1" data-i18n="stages_eyebrow">End-to-End Lifecycle Governance</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight" data-i18n="stages_title">7 Hire-to-Retire SOP Stages</h2>
+                </div>
+                <div class="flex items-center gap-2 no-print">
+                    <button onclick="expandAllStages(true)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer" data-i18n="btn_expand_all">Expand All</button>
+                    <button onclick="expandAllStages(false)" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors cursor-pointer" data-i18n="btn_collapse_all">Collapse All</button>
+                </div>
+            </div>
+
+            <!-- Timeline Container -->
+            <div class="relative">
+                <!-- Vertical Glowing Connector Line (Desktop) -->
+                <div class="hidden md:block absolute left-8 top-6 bottom-6 w-0.5 timeline-line opacity-30 dark:opacity-50 rounded-full"></div>
+
+                <!-- Dynamic Stages List -->
+                <div id="stagesContainer" class="space-y-6">
+                    <!-- Rendered dynamically by JavaScript for clean bilingual support & interactivity -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Sign-Off & Governance Footer Card -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 reveal">
+            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-brand-950 to-slate-900 text-white p-8 sm:p-10 shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-72 h-72 bg-brand-500/20 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+                    <div class="md:col-span-2 space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-brand-500/20 text-brand-200 border border-brand-400/30" data-i18n="signoff_badge">Governance & Approval</span>
+                        <h3 class="text-2xl font-bold" data-i18n="signoff_title">HOD Sign-Off & Audit Compliance</h3>
+                        <p class="text-sm text-slate-300 leading-relaxed max-w-xl" data-i18n="signoff_desc">
+                            All entity HR Leads (GCSL, GSBL, GIL, and newly onboarded subsidiaries) must adhere strictly to this SOP. Deviations require documented exception approval from the Process Owner and Head of Department.
+                        </p>
+                    </div>
+                    <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-5 space-y-3">
+                        <div class="flex justify-between text-xs border-b border-white/10 pb-2">
+                            <span class="text-slate-300" data-i18n="meta_owner">Process Owner</span>
+                            <span class="font-bold">Anup Kumar Singh</span>
+                        </div>
+                        <div class="flex justify-between text-xs border-b border-white/10 pb-2">
+                            <span class="text-slate-300">Document ID</span>
+                            <span class="font-mono font-bold">GOS-HR-SOP-001</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-slate-300">Version</span>
+                            <span class="font-bold text-emerald-300">v1.0 (Dec 2026)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-8 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>© 2026 <strong class="text-slate-700 dark:text-slate-200">Gretex One Seluction</strong> — In-House HRMS Documentation (GCSL, GSBL, GIL).</p>
+            <p>Internal Corporate Use Only • GOS-HR-SOP-001</p>
+        </div>
+    </footer>
+
+    <!-- Modal Lightbox for Stage Diagrams -->
+    <div id="diagramModal" class="hidden-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm no-print" onclick="closeDiagramModal(event)">
+        <div class="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden transform transition-all" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                    <span id="modalStageBadge" class="text-[11px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Stage 01</span>
+                    <h3 id="modalTitle" class="text-lg font-bold text-slate-900 dark:text-white">Diagram Preview</h3>
+                </div>
+                <button onclick="closeDiagramModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400 cursor-pointer" aria-label="Close Modal">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div id="modalSvgContainer" class="p-8 bg-slate-50 dark:bg-slate-950 flex items-center justify-center min-h-[260px]">
+                <!-- Enlarged SVG injected here -->
+            </div>
+            <div class="px-6 py-4 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+                <p id="modalCaption" class="text-xs text-slate-500 dark:text-slate-400"></p>
+                <button onclick="closeDiagramModal()" class="px-4 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Current Language State ('en' or 'hi' for Hinglish)
+        let currentLang = 'en';
+
+        // Track checked items across re-renders (key: "stageIdx-itemIdx")
+        let checkedItems = {};
+        try {
+            const saved = localStorage.getItem('gos_sop_checklist');
+            if (saved) checkedItems = JSON.parse(saved);
+        } catch (e) {
+            console.warn('LocalStorage unavailable');
+        }
+
+        // Static UI translations
+        const uiStrings = {
+            en: {
+                nav_progress: 'SOP Completion',
+                btn_print: 'Export PDF',
+                hero_badge: 'Enterprise Standard Operating Procedure • Active',
+                hero_title_1: 'Gretex One Seluction',
+                hero_title_2: 'Hire-to-Retire HRMS SOP',
+                hero_desc: 'Comprehensive operational playbook governing end-to-end employee lifecycle management across GCSL, GSBL, GIL, and future group entities—ensuring statutory compliance, audit readiness, and zero-friction HR service delivery.',
+                hero_cta: 'Explore 7 SOP Stages',
+                btn_expand_all: 'Expand All',
+                btn_collapse_all: 'Collapse All',
+                doc_control_title: 'Document Control Metadata',
+                doc_status: 'Ready for HOD Sign-off',
+                meta_doc_id: 'Doc ID',
+                meta_owner: 'Process Owner',
+                meta_entities: 'Entities',
+                meta_review: 'Review Cycle',
+                meta_review_val: 'Quarterly Audit',
+                tracker_title: 'Interactive SOP Audit Checklist Progress',
+                tracker_sub: 'action items verified across 7 Hire-to-Retire stages',
+                stages_eyebrow: 'End-to-End Lifecycle Governance',
+                stages_title: '7 Hire-to-Retire SOP Stages',
+                checklist_heading: 'Step-by-Step Action Checklist',
+                compliance_heading: 'Compliance & Audit Note',
+                view_diagram: 'Click to enlarge workflow diagram',
+                signoff_badge: 'Governance & Approval',
+                signoff_title: 'HOD Sign-Off & Audit Compliance',
+                signoff_desc: 'All entity HR Leads (GCSL, GSBL, GIL, and newly onboarded subsidiaries) must adhere strictly to this SOP. Deviations require documented exception approval from the Process Owner and Head of Department.'
+            },
+            hi: {
+                nav_progress: 'SOP Completion',
+                btn_print: 'PDF Export Karein',
+                hero_badge: 'Enterprise SOP • Live & Active',
+                hero_title_1: 'Gretex One Seluction',
+                hero_title_2: 'Hire-to-Retire HRMS SOP',
+                hero_desc: 'GCSL, GSBL, GIL aur future entities ke liye end-to-end employee lifecycle ka complete operational playbook — statutory compliance, audit readiness aur smooth HR service delivery ke saath.',
+                hero_cta: '7 SOP Stages Dekhein',
+                btn_expand_all: 'Sab Open Karein',
+                btn_collapse_all: 'Sab Band Karein',
+                doc_control_title: 'Document Control Details',
+                doc_status: 'HOD Sign-off ke liye Ready',
+                meta_doc_id: 'Doc ID',
+                meta_owner: 'Process Owner',
+                meta_entities: 'Entities',
+                meta_review: 'Review Cycle',
+                meta_review_val: 'Har Quarter Audit',
+                tracker_title: 'Interactive SOP Audit Checklist Progress',
+                tracker_sub: 'action items 7 Hire-to-Retire stages mein verify kiye gaye',
+                stages_eyebrow: 'End-to-End Lifecycle Governance',
+                stages_title: '7 Hire-to-Retire SOP Stages',
+                checklist_heading: 'Step-by-Step Action Checklist',
+                compliance_heading: 'Compliance & Audit Note',
+                view_diagram: 'Workflow diagram bada dekhne ke liye click karein',
+                signoff_badge: 'Governance & Approval',
+                signoff_title: 'HOD Sign-Off aur Audit Compliance',
+                signoff_desc: 'Sabhi entity HR Leads (GCSL, GSBL, GIL, aur aane wali subsidiaries) ko is SOP ko strictly follow karna zaroori hai. Kisi bhi deviation ke liye Process Owner aur HOD ki written approval mandatory hai.'
+            }
+        };
+
+        // Custom crisp inline SVG diagrams for each of the 7 stages
+        const stageSvgs = [
+            // Stage 01: Core HR & Employee Database
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#EEF2FF" class="dark:fill-slate-800/80"/>
+                <rect x="24" y="26" width="84" height="98" rx="10" fill="white" class="dark:fill-slate-900" stroke="#6366F1" stroke-width="1.5"/>
+                <circle cx="66" cy="54" r="16" fill="#C7D2FE"/>
+                <circle cx="66" cy="50" r="6" fill="#4F46E5"/>
+                <path d="M54 64C54 58 78 58 78 64" fill="#4F46E5"/>
+                <rect x="38" y="80" width="56" height="6" rx="3" fill="#4F46E5"/>
+                <rect x="42" y="92" width="48" height="5" rx="2.5" fill="#94A3B8"/>
+                <rect x="36" y="104" width="60" height="10" rx="5" fill="#DCFCE7"/>
+                <text x="66" y="111.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#15803D">ID: GCSL-001</text>
+                <rect x="128" y="28" width="106" height="28" rx="8" fill="white" class="dark:fill-slate-900" stroke="#CBD5E1"/>
+                <circle cx="144" cy="42" r="6" fill="#4F46E5"/>
+                <rect x="156" y="38" width="64" height="4" rx="2" fill="#334155" class="dark:fill-slate-300"/>
+                <rect x="156" y="45" width="42" height="3.5" rx="1.75" fill="#94A3B8"/>
+                <rect x="128" y="64" width="106" height="28" rx="8" fill="white" class="dark:fill-slate-900" stroke="#CBD5E1"/>
+                <circle cx="144" cy="78" r="6" fill="#2563EB"/>
+                <rect x="156" y="74" width="58" height="4" rx="2" fill="#334155" class="dark:fill-slate-300"/>
+                <rect x="156" y="81" width="48" height="3.5" rx="1.75" fill="#94A3B8"/>
+                <rect x="128" y="100" width="106" height="24" rx="8" fill="#4F46E5"/>
+                <text x="181" y="115" text-anchor="middle" font-size="8" font-weight="700" fill="white">RBAC & Audit Log</text>
+            </svg>`,
+            // Stage 02: Onboarding & Document Automation
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#EFF6FF" class="dark:fill-slate-800/80"/>
+                <rect x="26" y="28" width="64" height="84" rx="8" fill="white" class="dark:fill-slate-900" stroke="#3B82F6" stroke-width="1.5"/>
+                <rect x="36" y="42" width="44" height="5" rx="2.5" fill="#3B82F6"/>
+                <rect x="36" y="54" width="38" height="4" rx="2" fill="#CBD5E1"/>
+                <rect x="36" y="64" width="42" height="4" rx="2" fill="#CBD5E1"/>
+                <rect x="36" y="74" width="30" height="4" rx="2" fill="#CBD5E1"/>
+                <rect x="36" y="88" width="44" height="12" rx="6" fill="#DBEAFE"/>
+                <text x="58" y="96.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#1D4ED8">OFFER</text>
+                <path d="M96 70H116" stroke="#3B82F6" stroke-width="2" stroke-dasharray="3 3"/>
+                <circle cx="130" cy="70" r="18" fill="#2563EB"/>
+                <path d="M123 70L128 75L138 65" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M148 70H168" stroke="#10B981" stroke-width="2" stroke-dasharray="3 3"/>
+                <rect x="172" y="28" width="62" height="36" rx="8" fill="white" class="dark:fill-slate-900" stroke="#10B981"/>
+                <text x="203" y="45" text-anchor="middle" font-size="7" font-weight="700" fill="#059669">KYC / PAN</text>
+                <text x="203" y="55" text-anchor="middle" font-size="6" fill="#64748B">Auto-Verified</text>
+                <rect x="172" y="76" width="62" height="36" rx="8" fill="white" class="dark:fill-slate-900" stroke="#6366F1"/>
+                <text x="203" y="93" text-anchor="middle" font-size="7" font-weight="700" fill="#4338CA">IT Assets</text>
+                <text x="203" y="103" text-anchor="middle" font-size="6" fill="#64748B">Email + Laptop</text>
+            </svg>`,
+            // Stage 03: Attendance, Shift & Leave Management
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#F0FDF4" class="dark:fill-slate-800/80"/>
+                <rect x="24" y="24" width="126" height="102" rx="10" fill="white" class="dark:fill-slate-900" stroke="#10B981" stroke-width="1.5"/>
+                <rect x="24" y="24" width="126" height="22" rx="10" fill="#10B981"/>
+                <text x="87" y="38.5" text-anchor="middle" font-size="7.5" font-weight="700" fill="white">SHIFT & ROSTER</text>
+                <g fill="#DCFCE7">
+                    <rect x="34" y="56" width="18" height="14" rx="3"/><rect x="56" y="56" width="18" height="14" rx="3"/><rect x="78" y="56" width="18" height="14" rx="3"/><rect x="100" y="56" width="18" height="14" rx="3"/><rect x="122" y="56" width="18" height="14" rx="3"/>
+                    <rect x="34" y="76" width="18" height="14" rx="3"/><rect x="56" y="76" width="18" height="14" rx="3" fill="#10B981"/><rect x="78" y="76" width="18" height="14" rx="3"/><rect x="100" y="76" width="18" height="14" rx="3" fill="#FEF3C7"/><rect x="122" y="76" width="18" height="14" rx="3"/>
+                    <rect x="34" y="96" width="18" height="14" rx="3"/><rect x="56" y="96" width="18" height="14" rx="3"/><rect x="78" y="96" width="18" height="14" rx="3" fill="#FEE2E2"/><rect x="100" y="96" width="18" height="14" rx="3"/><rect x="122" y="96" width="18" height="14" rx="3"/>
+                </g>
+                <circle cx="198" cy="68" r="32" fill="white" class="dark:fill-slate-900" stroke="#10B981" stroke-width="3"/>
+                <line x1="198" y1="68" x2="198" y2="48" stroke="#0F172A" class="dark:stroke-white" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="198" y1="68" x2="212" y2="74" stroke="#10B981" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="198" cy="68" r="3.5" fill="#10B981"/>
+                <rect x="166" y="108" width="64" height="16" rx="8" fill="#059669"/>
+                <text x="198" y="119" text-anchor="middle" font-size="7" font-weight="700" fill="white">GPS / Bio Sync</text>
+            </svg>`,
+            // Stage 04: Payroll & Statutory Compliance
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#FEFCE8" class="dark:fill-slate-800/80"/>
+                <rect x="24" y="24" width="130" height="102" rx="10" fill="white" class="dark:fill-slate-900" stroke="#F59E0B" stroke-width="1.5"/>
+                <text x="38" y="46" font-size="9" font-weight="800" fill="#B45309">PAYROLL LOCK</text>
+                <rect x="38" y="56" width="102" height="10" rx="5" fill="#FEF3C7"/>
+                <rect x="38" y="56" width="84" height="10" rx="5" fill="#F59E0B"/>
+                <rect x="38" y="76" width="46" height="18" rx="5" fill="#E0E7FF"/>
+                <text x="61" y="88" text-anchor="middle" font-size="7" font-weight="700" fill="#3730A3">PF / EPF</text>
+                <rect x="92" y="76" width="48" height="18" rx="5" fill="#DCFCE7"/>
+                <text x="116" y="88" text-anchor="middle" font-size="7" font-weight="700" fill="#15803D">ESI / PT</text>
+                <rect x="38" y="100" width="102" height="18" rx="5" fill="#FEE2E2"/>
+                <text x="89" y="112" text-anchor="middle" font-size="7" font-weight="700" fill="#B91C1C">TDS & Form 16 Ready</text>
+                <g transform="translate(170, 38)">
+                    <rect x="0" y="24" width="62" height="50" rx="10" fill="#D97706"/>
+                    <path d="M16 24V16C16 7.7 22.7 1 31 1C39.3 1 46 7.7 46 16V24" stroke="#B45309" stroke-width="6" fill="none"/>
+                    <circle cx="31" cy="46" r="6" fill="#FEF3C7"/>
+                    <rect x="28.5" y="48" width="5" height="12" rx="2" fill="#FEF3C7"/>
+                </g>
+            </svg>`,
+            // Stage 05: PMS & Appraisal
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#FAF5FF" class="dark:fill-slate-800/80"/>
+                <rect x="26" y="26" width="208" height="98" rx="10" fill="white" class="dark:fill-slate-900" stroke="#9333EA" stroke-width="1.5"/>
+                <polyline points="46,102 86,82 126,90 166,58 206,42" stroke="#9333EA" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="46" cy="102" r="4.5" fill="#9333EA"/>
+                <circle cx="86" cy="82" r="4.5" fill="#9333EA"/>
+                <circle cx="126" cy="90" r="4.5" fill="#9333EA"/>
+                <circle cx="166" cy="58" r="4.5" fill="#9333EA"/>
+                <circle cx="206" cy="42" r="6" fill="#10B981" stroke="white" stroke-width="2"/>
+                <rect x="40" y="36" width="66" height="16" rx="8" fill="#F3E8FF"/>
+                <text x="73" y="47" text-anchor="middle" font-size="7" font-weight="700" fill="#7E22CE">KPI & OKR</text>
+                <rect x="148" y="96" width="70" height="18" rx="6" fill="#DCFCE7"/>
+                <text x="183" y="108" text-anchor="middle" font-size="7" font-weight="700" fill="#15803D">Increment Letter</text>
+            </svg>`,
+            // Stage 06: Exit Management & FnF
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#FFF1F2" class="dark:fill-slate-800/80"/>
+                <rect x="24" y="32" width="62" height="86" rx="8" fill="white" class="dark:fill-slate-900" stroke="#F43F5E" stroke-width="1.5"/>
+                <text x="55" y="54" text-anchor="middle" font-size="7" font-weight="800" fill="#BE123C">NOC</text>
+                <rect x="34" y="64" width="42" height="6" rx="3" fill="#DCFCE7"/>
+                <rect x="34" y="76" width="42" height="6" rx="3" fill="#DCFCE7"/>
+                <rect x="34" y="88" width="42" height="6" rx="3" fill="#DCFCE7"/>
+                <rect x="34" y="100" width="42" height="6" rx="3" fill="#FEF3C7"/>
+                <path d="M92 75H106" stroke="#F43F5E" stroke-width="2"/>
+                <rect x="110" y="38" width="58" height="74" rx="8" fill="white" class="dark:fill-slate-900" stroke="#E11D48"/>
+                <text x="139" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#E11D48">FnF</text>
+                <text x="139" y="80" text-anchor="middle" font-size="6.5" font-weight="600" fill="#64748B">Gratuity +</text>
+                <text x="139" y="90" text-anchor="middle" font-size="6.5" font-weight="600" fill="#64748B">Leave Encash</text>
+                <path d="M174 75H188" stroke="#10B981" stroke-width="2"/>
+                <rect x="192" y="46" width="46" height="58" rx="8" fill="#10B981"/>
+                <circle cx="215" cy="68" r="10" fill="white" fill-opacity="0.25"/>
+                <path d="M210 68L214 72L221 64" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                <text x="215" y="92" text-anchor="middle" font-size="6.5" font-weight="700" fill="white">Relieved</text>
+            </svg>`,
+            // Stage 07: Ticket & Query Hub
+            `<svg viewBox="0 0 260 150" class="w-full h-auto" fill="none">
+                <rect x="8" y="8" width="244" height="134" rx="14" fill="#ECFEFF" class="dark:fill-slate-800/80"/>
+                <rect x="24" y="28" width="212" height="94" rx="10" fill="white" class="dark:fill-slate-900" stroke="#06B6D4" stroke-width="1.5"/>
+                <rect x="38" y="42" width="184" height="20" rx="6" fill="#ECFEFF"/>
+                <circle cx="50" cy="52" r="4" fill="#06B6D4"/>
+                <rect x="60" y="49" width="84" height="6" rx="3" fill="#0E7490"/>
+                <rect x="164" y="46" width="48" height="12" rx="6" fill="#DCFCE7"/>
+                <text x="188" y="54.5" text-anchor="middle" font-size="6" font-weight="700" fill="#15803D">L1 AUTO</text>
+                <rect x="38" y="68" width="184" height="20" rx="6" fill="#F8FAFC"/>
+                <circle cx="50" cy="78" r="4" fill="#F59E0B"/>
+                <rect x="60" y="75" width="76" height="6" rx="3" fill="#334155"/>
+                <rect x="164" y="72" width="48" height="12" rx="6" fill="#FEF3C7"/>
+                <text x="188" y="80.5" text-anchor="middle" font-size="6" font-weight="700" fill="#B45309">SLA 24H</text>
+                <rect x="38" y="94" width="184" height="18" rx="6" fill="#F1F5F9"/>
+                <circle cx="50" cy="103" r="4" fill="#10B981"/>
+                <rect x="60" y="100" width="94" height="6" rx="3" fill="#475569"/>
+                <rect x="164" y="97" width="48" height="12" rx="6" fill="#E0E7FF"/>
+                <text x="188" y="105.5" text-anchor="middle" font-size="6" font-weight="700" fill="#4338CA">RESOLVED</text>
+            </svg>`
+        ];
+
+        // Complete 7 Hire-to-Retire SOP Stages Data (Bilingual EN + Hinglish)
+        const stagesData = [
+            {
+                num: '01',
+                color: 'indigo',
+                role: 'HR Admin',
+                sla: { en: 'SLA: Same Day (4 Hrs)', hi: 'SLA: Same Day (4 Ghante)' },
+                title: { en: 'Core HR & Employee Database', hi: 'Core HR & Employee Database' },
+                summary: {
+                    en: 'Single source of truth for employee master records across GCSL, GSBL, GIL, and future subsidiaries with Role-Based Access Control (RBAC).',
+                    hi: 'GCSL, GSBL, GIL aur future entities ke sabhi employee records ka single central database, RBAC security ke saath.'
+                },
+                checklist: {
+                    en: [
+                        'Assign unique entity-prefixed Employee Code (e.g., GCSL-XXXX, GSBL-XXXX, GIL-XXXX).',
+                        'Capture complete KYC, bank account, UAN/PF, ESIC, and emergency contact details.',
+                        'Configure reporting manager hierarchy, department, cost center, and designation.',
+                        'Enable Role-Based Access Control (RBAC) and verify automated audit trail logs.'
+                    ],
+                    hi: [
+                        'Entity-wise unique Employee Code assign karein (e.g., GCSL-XXXX, GSBL-XXXX, GIL-XXXX).',
+                        'KYC, bank account, UAN/PF, ESIC aur emergency contact details complete fill karein.',
+                        'Reporting manager hierarchy, department, cost center aur designation map karein.',
+                        'RBAC permissions set karein aur automated audit trail logs verify karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'All PII (Aadhaar, PAN, Bank) must be masked in exports. Modifications to bank or salary fields require dual-maker-checker approval.',
+                    hi: 'Export files mein PII data (Aadhaar, PAN, Bank) masked hona chahiye. Bank ya salary changes ke liye maker-checker approval mandatory hai.'
+                }
+            },
+            {
+                num: '02',
+                color: 'blue',
+                role: 'HR Admin • IT',
+                sla: { en: 'SLA: T-2 Days Pre-Joining', hi: 'SLA: Joining se 2 Din Pehle' },
+                title: { en: 'Onboarding & Document Automation', hi: 'Onboarding & Document Automation' },
+                summary: {
+                    en: 'Paperless candidate-to-employee transition with digital offer letters, e-KYC verification, policy acknowledgement, and automated IT asset provisioning.',
+                    hi: 'Digital offer letters, e-KYC verification, policy sign-off aur automated IT asset allocation ke saath 100% paperless onboarding.'
+                },
+                checklist: {
+                    en: [
+                        'Trigger digital Offer Letter & Appointment Letter via HRMS template engine.',
+                        'Collect e-signed NDAs, Code of Conduct, and statutory nomination forms (Form 2, F).',
+                        'Auto-route IT ticket for official email ID, HRMS login, and laptop provisioning.',
+                        'Complete Day-1 induction checklist and mark employee status as Active.'
+                    ],
+                    hi: [
+                        'HRMS template engine se digital Offer aur Appointment Letter generate karein.',
+                        'E-signed NDA, Code of Conduct aur nomination forms (Form 2, F) collect karein.',
+                        'Official email ID, HRMS login aur laptop ke liye IT ticket auto-trigger karein.',
+                        'Day-1 induction checklist complete karein aur status Active mark karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'No employee is permitted to draw salary without verified PAN, Aadhaar, and cancelled cheque/bank passbook uploaded in the HRMS.',
+                    hi: 'Verified PAN, Aadhaar aur bank proof HRMS mein upload kiye bina kisi bhi employee ki salary release nahi hogi.'
+                }
+            },
+            {
+                num: '03',
+                color: 'emerald',
+                role: 'Line Manager • Employee',
+                sla: { en: 'SLA: Monthly 25th Cut-off', hi: 'SLA: Har Mahine 25th Cut-off' },
+                title: { en: 'Attendance, Shift & Leave Management', hi: 'Attendance, Shift & Leave Management' },
+                summary: {
+                    en: 'Real-time biometric/GPS punch sync, flexible shift rostering, leave accrual automation, and regularized exception approvals.',
+                    hi: 'Real-time biometric/GPS attendance sync, shift rostering, leave accrual aur missed-punch regularization approvals.'
+                },
+                checklist: {
+                    en: [
+                        'Verify daily biometric/GPS attendance logs and geo-fencing rules by entity.',
+                        'Publish monthly shift rosters and weekly-off calendars before the 28th.',
+                        'Approve/reject leave applications and attendance regularizations within 48 hours.',
+                        'Freeze attendance muster on the 25th/last day cut-off for payroll ingestion.'
+                    ],
+                    hi: [
+                        'Entity ke hisaab se daily biometric/GPS attendance logs aur geo-fencing verify karein.',
+                        'Har mahine 28 tareekh se pehle next month ka shift roster publish karein.',
+                        'Leave requests aur attendance regularizations 48 ghante ke andar approve karein.',
+                        'Payroll ke liye cut-off date par final attendance muster lock/freeze karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'Unapproved absences exceeding 3 consecutive days trigger automated HR show-cause alerts. Overtime requires prior Line Manager sign-off.',
+                    hi: 'Lagatar 3 din se zyada unapproved absence par automated HR alert trigger hoga. Overtime ke liye Line Manager ki prior approval zaroori hai.'
+                }
+            },
+            {
+                num: '04',
+                color: 'amber',
+                role: 'Payroll Manager',
+                sla: { en: 'SLA: Pay by 1st / 7th', hi: 'SLA: Salary 1st / 7th tak' },
+                title: { en: 'Payroll & Statutory Compliance', hi: 'Payroll & Statutory Compliance' },
+                summary: {
+                    en: 'Automated salary processing covering PF, ESI, PT, TDS deductions, bank transfer files, payslip publishing, and irreversible payroll locking.',
+                    hi: 'PF, ESI, PT, TDS deductions, bank upload files, payslip release aur strict payroll locking ke saath error-free salary processing.'
+                },
+                checklist: {
+                    en: [
+                        'Validate attendance inputs, LOP days, new joiners, exits, and variable pay.',
+                        'Compute statutory deductions: EPF, ESIC, Professional Tax (PT), and TDS.',
+                        'Perform maker-checker variance audit against previous month payroll.',
+                        'Execute irreversible Payroll Lock, release bank advice, and publish payslips.'
+                    ],
+                    hi: [
+                        'Attendance inputs, LOP days, new joiners, exits aur variable pay verify karein.',
+                        'Statutory deductions calculate karein: EPF, ESIC, Professional Tax (PT) aur TDS.',
+                        'Pichle mahine ke payroll se variance audit (maker-checker) complete karein.',
+                        'Irreversible Payroll Lock lagayein, bank file generate karein aur payslips publish karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'Statutory challans (PF/ESI by 15th, TDS by 7th) must be archived in HRMS. Reopening a locked payroll requires CFO & HR Head authorization.',
+                    hi: 'PF/ESI challan 15th aur TDS 7th tak archive hona zaroori hai. Locked payroll reopen karne ke liye CFO aur HR Head ki written permission lagegi.'
+                }
+            },
+            {
+                num: '05',
+                color: 'purple',
+                role: 'Line Manager • HR Admin',
+                sla: { en: 'SLA: Annual / Mid-Year', hi: 'SLA: Annual / Mid-Year Cycle' },
+                title: { en: 'Performance Management (PMS) & Appraisal', hi: 'Performance Management (PMS) & Appraisal' },
+                summary: {
+                    en: 'Structured goal-setting (KPIs/OKRs), self-assessment, manager evaluation, bell-curve normalization, and automated increment letters.',
+                    hi: 'KPIs/OKRs goal-setting, self-review, manager rating, bell-curve normalization aur automated increment/promotion letters.'
+                },
+                checklist: {
+                    en: [
+                        'Launch appraisal cycle and lock employee KPIs/OKRs in the HRMS portal.',
+                        'Ensure 100% completion of employee self-appraisals and manager ratings.',
+                        'Conduct calibration/normalization review with HODs across GCSL, GSBL & GIL.',
+                        'Issue digital appraisal/increment letters and sync revised CTC to Payroll.'
+                    ],
+                    hi: [
+                        'Appraisal cycle launch karein aur HRMS mein KPIs/OKRs lock karein.',
+                        'Employee self-appraisal aur manager evaluations 100% complete karwayein.',
+                        'GCSL, GSBL aur GIL HODs ke saath calibration/normalization review karein.',
+                        'Digital increment letters issue karein aur revised CTC Payroll mein sync karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'All appraisal ratings and promotion decisions must be backed by documented feedback logs. Zero offline Excel overrides are allowed.',
+                    hi: 'Sabhi ratings aur promotions ke peeche documented feedback hona zaroori hai. Offline Excel overrides allowed nahi hain.'
+                }
+            },
+            {
+                num: '06',
+                color: 'rose',
+                role: 'HR Admin • Payroll • IT',
+                sla: { en: 'SLA: FnF within 30-45 Days', hi: 'SLA: FnF 30-45 Din ke Andar' },
+                title: { en: 'Exit Management & Full & Final (FnF)', hi: 'Exit Management & Full & Final (FnF)' },
+                summary: {
+                    en: 'Seamless offboarding with resignation workflow, notice period tracking, multi-department NOC clearances, asset handover, and FnF settlement.',
+                    hi: 'Resignation workflow, notice period tracking, NOC clearance, IT asset handover aur Full & Final settlement ka smooth offboarding process.'
+                },
+                checklist: {
+                    en: [
+                        'Initiate resignation workflow and confirm Last Working Day (LWD) per policy.',
+                        'Collect mandatory No-Dues Clearance (NOC) from IT, Finance, Admin, and Manager.',
+                        'Deactivate HRMS, email, and VPN access immediately upon LWD completion.',
+                        'Process FnF (gratuity, leave encashment, recoveries) & issue Relieving Letter.'
+                    ],
+                    hi: [
+                        'Resignation workflow initiate karein aur policy ke hisaab se LWD confirm karein.',
+                        'IT, Finance, Admin aur Manager se mandatory NOC clearance collect karein.',
+                        'LWD ke turant baad HRMS, email aur VPN access deactivate karein.',
+                        'FnF (gratuity, leave encashment, recoveries) settle karein aur Relieving Letter dein.'
+                    ]
+                },
+                compliance: {
+                    en: 'Mandatory exit interview record must be logged. IT access revocation timestamp must match or precede LWD end-of-business for SOC/ISO audit.',
+                    hi: 'Exit interview record mandatory hai. Audit ke liye IT access deactivation timestamp LWD end-of-business se match hona chahiye.'
+                }
+            },
+            {
+                num: '07',
+                color: 'cyan',
+                role: 'Employee • HR Admin • IT',
+                sla: { en: 'SLA: L1 24H / L2 48H', hi: 'SLA: L1 24 Ghante / L2 48 Ghante' },
+                title: { en: 'Ticket & Query Hub (Employee Helpdesk)', hi: 'Ticket & Query Hub (Employee Helpdesk)' },
+                summary: {
+                    en: 'Centralized employee helpdesk featuring category auto-routing, real-time SLA countdown timers, escalation matrices, and CSAT feedback.',
+                    hi: 'Category auto-routing, live SLA countdown timers, escalation matrix aur CSAT feedback ke saath centralized employee helpdesk.'
+                },
+                checklist: {
+                    en: [
+                        'Auto-route tickets by category (Payroll, Leave, IT, Policy, Letter Requests).',
+                        'Acknowledge every new ticket within 4 business hours with assigned owner.',
+                        'Monitor live SLA timers; escalate breached tickets automatically to L2/HOD.',
+                        'Close resolved tickets with employee confirmation and capture CSAT score.'
+                    ],
+                    hi: [
+                        'Category (Payroll, Leave, IT, Policy, Letters) ke hisaab se tickets auto-route karein.',
+                        'Har naye ticket ko 4 business hours ke andar acknowledge aur assign karein.',
+                        'Live SLA timers monitor karein; breach hone par L2/HOD ko auto-escalate karein.',
+                        'Employee confirmation ke baad ticket close karein aur CSAT rating capture karein.'
+                    ]
+                },
+                compliance: {
+                    en: 'Monthly SLA adherence report (target ≥ 95%) must be reviewed in the HR Operations meeting. Ticket history is retained for 3 years.',
+                    hi: 'Monthly SLA report (target ≥ 95%) HR Operations meeting mein review hogi. Ticket logs 3 saal tak retain kiye jayenge.'
+                }
+            }
+        ];
+
+        // Color utility mapping so Tailwind classes are preserved reliably
+        const colorMap = {
+            indigo: { bg: 'bg-indigo-100 dark:bg-indigo-900/40', text: 'text-indigo-700 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-700/50', dot: 'bg-indigo-500', badge: 'bg-indigo-600' },
+            blue: { bg: 'bg-blue-100 dark:bg-blue-900/40', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-200 dark:border-blue-700/50', dot: 'bg-blue-500', badge: 'bg-blue-600' },
+            emerald: { bg: 'bg-emerald-100 dark:bg-emerald-900/40', text: 'text-emerald-700 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-700/50', dot: 'bg-emerald-500', badge: 'bg-emerald-600' },
+            amber: { bg: 'bg-amber-100 dark:bg-amber-900/40', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-700/50', dot: 'bg-amber-500', badge: 'bg-amber-600' },
+            purple: { bg: 'bg-purple-100 dark:bg-purple-900/40', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-700/50', dot: 'bg-purple-500', badge: 'bg-purple-600' },
+            rose: { bg: 'bg-rose-100 dark:bg-rose-900/40', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-700/50', dot: 'bg-rose-500', badge: 'bg-rose-600' },
+            cyan: { bg: 'bg-cyan-100 dark:bg-cyan-900/40', text: 'text-cyan-700 dark:text-cyan-300', border: 'border-cyan-200 dark:border-cyan-700/50', dot: 'bg-cyan-500', badge: 'bg-cyan-600' },
+        };
+
+        // Keep track of which accordions are open (Stage 01 open by default)
+        let openStages = new Set([0]);
+
+        function renderStages() {
+            const container = document.getElementById('stagesContainer');
+            const t = uiStrings[currentLang];
+
+            container.innerHTML = stagesData.map((stage, idx) => {
+                const c = colorMap[stage.color];
+                const isOpen = openStages.has(idx);
+                const checklist = stage.checklist[currentLang];
+                const doneCount = checklist.filter((_, cIdx) => checkedItems[`${idx}-${cIdx}`]).length;
+
+                return `
+                <article class="accordion-item ${isOpen ? 'open' : ''} relative md:pl-20 reveal active" id="stage-card-${idx}">
+                    <!-- Timeline Step Circle (Desktop) -->
+                    <div class="hidden md:flex absolute left-3 top-6 w-10 h-10 rounded-full ${c.badge} text-white font-extrabold text-sm items-center justify-center shadow-lg ring-4 ring-slate-50 dark:ring-slate-950 z-10">
+                        ${stage.num}
+                    </div>
+
+                    <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-lg hover:border-brand-300 dark:hover:border-brand-700/70 transition-all duration-300 overflow-hidden">
+                        <!-- Accordion Header -->
+                        <button onclick="toggleAccordion(${idx})" class="w-full text-left px-5 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer focus:outline-none">
+                            <div class="flex items-start gap-4">
+                                <div class="md:hidden w-9 h-9 rounded-xl ${c.badge} text-white font-extrabold text-xs flex items-center justify-center shrink-0">
+                                    ${stage.num}
+                                </div>
+                                <div>
+                                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                        <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider ${c.bg} ${c.text} border ${c.border}">
+                                            ${stage.role}
+                                        </span>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                                            <span class="w-1.5 h-1.5 rounded-full ${c.dot} animate-pulse-glow"></span>
+                                            ${stage.sla[currentLang]}
+                                        </span>
+                                        <span class="text-[11px] font-semibold text-slate-400 dark:text-slate-500">
+                                            ${doneCount}/${checklist.length} done
+                                        </span>
+                                    </div>
+                                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+                                        <span class="text-slate-400 dark:text-slate-500 font-semibold mr-1">Stage ${stage.num}:</span> ${stage.title[currentLang]}
+                                    </h3>
+                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+                                        ${stage.summary[currentLang]}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-end gap-3 shrink-0 no-print">
+                                <div class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400">
+                                    <svg class="w-4 h-4 accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                                </div>
+                            </div>
+                        </button>
+
+                        <!-- Accordion Body -->
+                        <div class="accordion-content">
+                            <div class="accordion-inner">
+                                <div class="px-5 sm:px-6 pb-6 pt-2 border-t border-slate-100 dark:border-slate-800/80 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                                    <!-- Left: Visual SVG Mini-Diagram -->
+                                    <div class="lg:col-span-4">
+                                        <div onclick="openDiagramModal(${idx})" class="group relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-slate-950 p-2 cursor-zoom-in hover:border-brand-400 transition-colors" title="${t.view_diagram}">
+                                            ${stageSvgs[idx]}
+                                            <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/10 dark:group-hover:bg-white/5 transition-colors flex items-end justify-end p-2.5 no-print">
+                                                <span class="px-2 py-1 rounded-lg bg-slate-900/75 text-white text-[10px] font-semibold opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
+                                                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                                    Zoom
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <p class="text-[11px] text-center text-slate-400 dark:text-slate-500 mt-2 no-print">${t.view_diagram}</p>
+                                    </div>
+
+                                    <!-- Right: Interactive Checklist & Compliance Note -->
+                                    <div class="lg:col-span-8 space-y-5">
+                                        <div>
+                                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
+                                                <svg class="w-4 h-4 text-brand-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                                                ${t.checklist_heading}
+                                            </h4>
+                                            <ul class="space-y-2.5">
+                                                ${checklist.map((item, cIdx) => {
+                                                    const key = `${idx}-${cIdx}`;
+                                                    const isChecked = !!checkedItems[key];
+                                                    return `
+                                                    <li>
+                                                        <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-brand-50/70 dark:hover:bg-slate-800 border border-slate-200/70 dark:border-slate-700/60 cursor-pointer transition-colors">
+                                                            <input type="checkbox" class="sop-checkbox sr-only" ${isChecked ? 'checked' : ''} onchange="toggleCheckItem('${key}')">
+                                                            <div class="w-5 h-5 mt-0.5 rounded-md border-2 border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 flex items-center justify-center shrink-0 transition-all">
+                                                                <svg class="w-3 h-3 text-white opacity-0 scale-50 transition-all" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                                            </div>
+                                                            <span class="check-label text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed transition-all">${item}</span>
+                                                        </label>
+                                                    </li>`;
+                                                }).join('')}
+                                            </ul>
+                                        </div>
+
+                                        <!-- Compliance / Audit Note -->
+                                        <div class="rounded-xl p-4 bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 flex items-start gap-3">
+                                            <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                            </svg>
+                                            <div>
+                                                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">${t.compliance_heading}</p>
+                                                <p class="text-xs sm:text-sm text-amber-900/90 dark:text-amber-200/90 mt-0.5 leading-relaxed">${stage.compliance[currentLang]}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            updateCompletionProgress();
+        }
+
+        function toggleAccordion(idx) {
+            if (openStages.has(idx)) {
+                openStages.delete(idx);
+            } else {
+                openStages.add(idx);
+            }
+            const el = document.getElementById(`stage-card-${idx}`);
+            if (el) el.classList.toggle('open');
+        }
+
+        function expandAllStages(expand) {
+            if (expand) {
+                stagesData.forEach((_, idx) => openStages.add(idx));
+            } else {
+                openStages.clear();
+            }
+            renderStages();
+        }
+
+        function toggleCheckItem(key) {
+            checkedItems[key] = !checkedItems[key];
+            try {
+                localStorage.setItem('gos_sop_checklist', JSON.stringify(checkedItems));
+            } catch (e) {}
+            updateCompletionProgress();
+            // Update individual card done count quietly
+            const stageIdx = parseInt(key.split('-')[0], 10);
+            const card = document.getElementById(`stage-card-${stageIdx}`);
+            if (card) {
+                const countEl = card.querySelector('.text-slate-400.dark\\:text-slate-500');
+                const total = stagesData[stageIdx].checklist.en.length;
+                const done = stagesData[stageIdx].checklist.en.filter((_, cIdx) => checkedItems[`${stageIdx}-${cIdx}`]).length;
+                if (countEl && countEl.textContent.includes('done')) {
+                    countEl.textContent = `${done}/${total} done`;
+                }
+            }
+        }
+
+        function resetChecklist() {
+            checkedItems = {};
+            try {
+                localStorage.removeItem('gos_sop_checklist');
+            } catch (e) {}
+            renderStages();
+        }
+
+        function updateCompletionProgress() {
+            let total = 0;
+            let checked = 0;
+            stagesData.forEach((stage, sIdx) => {
+                stage.checklist.en.forEach((_, cIdx) => {
+                    total++;
+                    if (checkedItems[`${sIdx}-${cIdx}`]) checked++;
+                });
+            });
+            const pct = total === 0 ? 0 : Math.round((checked / total) * 100);
+
+            document.getElementById('checkedCount').textContent = checked;
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('mainCompletionBar').style.width = `${pct}%`;
+            document.getElementById('mainCompletionText').textContent = `${pct}%`;
+            document.getElementById('navCompletionBar').style.width = `${pct}%`;
+            document.getElementById('navCompletionText').textContent = `${pct}%`;
+        }
+
+        // Bilingual Toggle (EN / Hinglish)
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            document.getElementById('langLabel').textContent = currentLang === 'en' ? 'EN' : 'Hinglish';
+            const t = uiStrings[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (t[key]) el.textContent = t[key];
+            });
+            renderStages();
+        }
+
+        // Dark / Light Theme Toggle
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            try {
+                localStorage.setItem('gos_sop_theme', html.classList.contains('dark') ? 'dark' : 'light');
+            } catch (e) {}
+        }
+
+        // Modal Lightbox Controls
+        function openDiagramModal(idx) {
+            const stage = stagesData[idx];
+            document.getElementById('modalStageBadge').textContent = `Stage ${stage.num} • ${stage.role}`;
+            document.getElementById('modalTitle').textContent = stage.title[currentLang];
+            document.getElementById('modalSvgContainer').innerHTML = `<div class="w-full max-w-lg">${stageSvgs[idx]}</div>`;
+            document.getElementById('modalCaption').textContent = stage.sla[currentLang];
+            const modal = document.getElementById('diagramModal');
+            modal.classList.remove('hidden-modal');
+            modal.classList.add('visible-modal');
+        }
+
+        function closeDiagramModal() {
+            const modal = document.getElementById('diagramModal');
+            modal.classList.remove('visible-modal');
+            modal.classList.add('hidden-modal');
+        }
+
+        // Reading Progress Bar on Scroll
+        window.addEventListener('scroll', () => {
+            const winScroll = document.documentElement.scrollTop || document.body.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = height > 0 ? (winScroll / height) * 100 : 0;
+            document.getElementById('readingProgressBar').style.width = `${scrolled}%`;
+        }, { passive: true });
+
+        // Close modal on Escape key
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDiagramModal();
+        });
+
+        // Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        // Initialize on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply saved theme or system preference
+            try {
+                const savedTheme = localStorage.getItem('gos_sop_theme');
+                if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {}
+
+            renderStages();
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+</html>
