@@ -90,6 +90,15 @@
           <a href="#matrix" id="navFeatureMatrix" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feature Matrix</a>
         </nav>
 
+        <!-- Access SOP Button -->
+        <a href="sop.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white text-xs font-semibold shadow-sm shadow-indigo-500/25 transition shrink-0">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <path d="M14 2v6h6M16 13H8M16 17H8M10 9H8" />
+          </svg>
+          <span id="navSopBtn">Access SOP</span>
+        </a>
+
         <!-- EN | Hinglish Toggle -->
         <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language Switcher">
           <button id="langEnBtn" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">EN</button>
@@ -101,7 +110,7 @@
           <!-- Sun SVG (shown in dark mode) -->
           <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l1.41 1.41" />
           </svg>
           <!-- Moon SVG (shown in light mode) -->
           <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -372,7 +381,7 @@
     // --- Bilingual Dictionary ---
     const COPY = {
       en: {
-        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix' },
+        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix', sopBtn: 'Access SOP' },
         heroBadge: 'ENTERPRISE-GRADE & SCALABLE SAAS ARCHITECTURE',
         heroSubtitle: 'Enterprise Hire-to-Retire Employee Lifecycle & Technical Blueprint. Beyond simple attendance and payroll—an automated, end-to-end visual architecture spanning onboarding to offboarding.',
         powerCards: [
@@ -424,7 +433,7 @@
         }
       },
       hi: {
-        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix' },
+        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix', sopBtn: 'Access SOP' },
         heroBadge: 'ENTERPRISE-GRADE & SCALABLE SAAS ARCHITECTURE',
         heroSubtitle: 'Hire-to-Retire Employee Lifecycle & Technical Blueprint. Sirf attendance ya salary tool nahi — joining se lekar exit tak puri journey ka automated visual architecture.',
         powerCards: [
@@ -784,6 +793,7 @@
       document.getElementById('navTicketHub').textContent = c.nav.ticketHub;
       document.getElementById('navTechStack').textContent = c.nav.techStack;
       document.getElementById('navFeatureMatrix').textContent = c.nav.featureMatrix;
+      document.getElementById('navSopBtn').textContent = c.nav.sopBtn;
 
       const enBtn = document.getElementById('langEnBtn');
       const hiBtn = document.getElementById('langHiBtn');
