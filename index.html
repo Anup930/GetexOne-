@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gretex One Seluction — HRMS Architecture & Modules Blueprint</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            obsidian: '#070b14',
+            slatepanel: '#0f172a'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Subtle blueprint grid overlay */
+    .bg-grid-pattern {
+      background-size: 32px 32px;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+    }
+    .dark .bg-grid-pattern {
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 transition-colors duration-300 bg-grid-pattern min-h-screen antialiased">
+
+  <!-- Toast Notification Container -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 dark:bg-slate-800 text-white border border-slate-700 shadow-2xl px-4 py-3 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+    <span id="toastIcon" class="text-emerald-400 shrink-0"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-white/85 dark:bg-[#070b14]/85 border-b border-slate-200 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+          <!-- Inline SVG Logo Mark -->
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white">Gretex <span class="text-indigo-500 dark:text-indigo-400">One Seluction</span></span>
+          <span class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">v2.0 Interactive</span>
+        </div>
+      </a>
+
+      <!-- Navigation Links + Language & Theme Controls -->
+      <div class="flex items-center gap-2 sm:gap-4">
+        <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600 dark:text-slate-300">
+          <a href="#lifecycle" id="navLifecycle" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Lifecycle</a>
+          <a href="#ticket-hub" id="navTicketHub" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Ticket Hub</a>
+          <a href="#architecture" id="navTechStack" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Tech Stack</a>
+          <a href="#matrix" id="navFeatureMatrix" class="hover:text-indigo-600 dark:hover:text-indigo-400 transition">Feature Matrix</a>
+        </nav>
+
+        <!-- EN | Hinglish Toggle -->
+        <div class="flex items-center p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language Switcher">
+          <button id="langEnBtn" type="button" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">EN</button>
+          <button id="langHiBtn" type="button" onclick="setLanguage('hi')" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition">Hinglish</button>
+        </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="themeToggleBtn" type="button" aria-label="Toggle Dark or Light Mode" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-amber-300 transition">
+          <!-- Sun SVG (shown in dark mode) -->
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <!-- Moon SVG (shown in light mode) -->
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-16">
+
+    <!-- 1. Hero Section + Executive Power Snapshot -->
+    <section class="text-center max-w-5xl mx-auto space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold tracking-wider uppercase">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="heroBadge">ENTERPRISE-GRADE &amp; SCALABLE SAAS ARCHITECTURE</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+        Gretex <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400">One Seluction</span>
+      </h1>
+
+      <p id="heroSubtitle" class="text-sm sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
+        Enterprise Hire-to-Retire Employee Lifecycle &amp; Technical Blueprint. Beyond simple attendance and payroll—an automated, end-to-end visual architecture spanning onboarding to offboarding.
+      </p>
+
+      <!-- 4 Executive Power Snapshot Cards -->
+      <div id="powerCardsGrid" class="pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 2. Interactive Hire-to-Retire Lifecycle (All 7 Stages Visible at Once) -->
+    <section id="lifecycle" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-slate-900 dark:text-white">
+            <span class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+                <path d="M7 12h3M14 12h3" />
+              </svg>
+            </span>
+            <span id="lifecycleTitle">Interactive Hire-to-Retire Lifecycle</span>
+          </h2>
+          <p id="lifecycleSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            All 7 stages visible at a glance. Click any stage to inspect its capabilities, business impact, and architecture tags.
+          </p>
+        </div>
+        <span id="stageBadge" class="inline-flex items-center text-xs font-semibold text-indigo-600 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 px-3 py-1.5 rounded-full self-start sm:self-auto">
+          Stage 1 of 7 Selected
+        </span>
+      </div>
+
+      <!-- Responsive 7-Stage Pipeline Grid (NO horizontal clipping) -->
+      <div class="bg-white dark:bg-[#0f172a]/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div id="timelineContainer" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Rich Stage Inspector Panel -->
+      <div id="inspectorPanel" class="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-200/30 dark:shadow-none">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- 3. Employee Helpdesk & Ticket Hub — Live Preview -->
+    <section id="ticket-hub" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-slate-900 dark:text-white">
+            <span class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" />
+                <path d="M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24" />
+              </svg>
+            </span>
+            <span id="ticketHubTitle">Employee Helpdesk &amp; Ticket Hub — Live Preview</span>
+          </h2>
+          <p id="ticketHubSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Interactive simulation demonstrating how employees raise, auto-route, and track IT, HR, Payroll, or Admin tickets.
+          </p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 self-start sm:self-auto">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="slaLiveBadge">Auto-Routing &amp; SLA Active</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Submit a Demo Ticket Form -->
+        <div class="lg:col-span-4 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </div>
+            <div>
+              <h3 id="ticketFormTitle" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">Submit a Demo Ticket</h3>
+              <p id="ticketFormSubtitle" class="text-xs text-slate-500 dark:text-slate-400">Auto-routes &amp; assigns SLA timer</p>
+            </div>
+          </div>
+
+          <form id="ticketForm" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label id="lblCategory" for="ticketCategory" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+                <select id="ticketCategory" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="IT Support">IT Support</option>
+                  <option value="HR & Policy">HR &amp; Policy</option>
+                  <option value="Payroll & Tax">Payroll &amp; Tax</option>
+                  <option value="Admin & Facilities">Admin &amp; Facilities</option>
+                </select>
+              </div>
+              <div>
+                <label id="lblPriority" for="ticketPriority" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority</label>
+                <select id="ticketPriority" class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <option value="Low">Low (24h)</option>
+                  <option value="Medium" selected>Medium (12h)</option>
+                  <option value="High">High (4h)</option>
+                  <option value="Urgent">Urgent (2h)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label id="lblSubject" for="ticketSubject" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject</label>
+              <input id="ticketSubject" type="text" required placeholder="e.g., March payslip HRA mismatch" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+
+            <div>
+              <label id="lblDesc" for="ticketDesc" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description</label>
+              <textarea id="ticketDesc" rows="3" placeholder="Brief details about your issue or request..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4 20-7z" />
+              </svg>
+              <span id="btnSubmitTicket">Submit Ticket</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Right Column: Ticket Queue -->
+        <div class="lg:col-span-8 bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div id="ticketSummaryPills" class="flex flex-wrap items-center gap-2"></div>
+            <select id="ticketStatusFilter" aria-label="Filter tickets by status" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">All Statuses</option>
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div id="ticketQueueList" class="space-y-3 overflow-y-auto max-h-[360px] pr-1">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. System Architecture & Tech Stack -->
+    <section id="architecture" class="space-y-6 scroll-mt-24">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-slate-900 dark:text-white">
+          <span class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2" /><rect x="9" y="9" width="6" height="6" />
+              <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3" />
+            </svg>
+          </span>
+          <span id="archTitle">System Architecture &amp; Tech Stack</span>
+        </h2>
+        <p id="archSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          Click any architectural layer below to inspect its security, governance, and implementation details.
+        </p>
+      </div>
+
+      <div class="bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm">
+        <div id="techStackGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Rendered by JS -->
+        </div>
+        <div id="techStackDetail" class="mt-6 p-4 rounded-xl bg-slate-50 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-700/80 flex items-start gap-3">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Filterable Feature Matrix -->
+    <section id="matrix" class="space-y-6 scroll-mt-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold flex items-center gap-2.5 text-slate-900 dark:text-white">
+            <span class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </span>
+            <span id="matrixTitle">Filterable Feature Matrix</span>
+          </h2>
+          <p id="matrixSubtitle" class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Explore and filter capabilities across all 7 integrated HRMS modules.
+          </p>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="matrixFilters" class="flex flex-wrap gap-2">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <div id="matrixGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-16 border-t border-slate-200 dark:border-slate-800/80 bg-white/60 dark:bg-[#070b14]/80 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
+        <svg class="w-4 h-4 text-indigo-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
+        </svg>
+        <span id="footerLeft">Gretex One Seluction — Enterprise HRMS Architecture &amp; Modules Blueprint</span>
+      </div>
+      <div id="footerRight">v2.0 Interactive &bull; Hire-to-Retire &bull; India Statutory Compliance Ready</div>
+    </div>
+  </footer>
+
+  <script>
+    // --- Application State ---
+    let currentLang = 'en'; // Default: Professional English
+    let activeStageId = 1;
+    let activeTechIndex = 0;
+    let activeMatrixFilter = 'all';
+
+    // --- Inline SVG Icon Library (Zero External CDN Dependencies) ---
+    const ICONS = {
+      boxes: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+      shield: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>',
+      building: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg>',
+      lifebuoy: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/></svg>',
+      users: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      file: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>',
+      calendar: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg>',
+      wallet: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 12h.01M2 10h20"/></svg>',
+      trending: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg>',
+      logout: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+      check: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+      arrowRight: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>',
+      chevronLeft: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+      chevronRight: '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>',
+      clock: '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+      layout: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
+      lock: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+      cog: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c0 .66.26 1.3.73 1.77.47.47 1.11.73 1.77.73H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+      database: '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>'
+    };
+
+    // --- Bilingual Dictionary ---
+    const COPY = {
+      en: {
+        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix' },
+        heroBadge: 'ENTERPRISE-GRADE & SCALABLE SAAS ARCHITECTURE',
+        heroSubtitle: 'Enterprise Hire-to-Retire Employee Lifecycle & Technical Blueprint. Beyond simple attendance and payroll—an automated, end-to-end visual architecture spanning onboarding to offboarding.',
+        powerCards: [
+          { badge: 'END-TO-END', title: '7 Integrated Modules', desc: 'Complete Hire-to-Retire + Helpdesk', icon: 'boxes', color: 'indigo' },
+          { badge: 'GOVERNANCE', title: '100% Audit-Ready', desc: 'Effective-Dated & Locked Payroll', icon: 'shield', color: 'emerald' },
+          { badge: 'ENTERPRISE', title: 'Multi-Org Native', desc: 'GCSL, GSBL, GIL & unlimited entities', icon: 'building', color: 'amber' },
+          { badge: 'HELPDESK', title: '24/7 SLA Helpdesk', desc: 'Auto-routed IT, HR, Payroll & Admin tickets', icon: 'lifebuoy', color: 'teal' }
+        ],
+        lifecycleTitle: 'Interactive Hire-to-Retire Lifecycle',
+        lifecycleSubtitle: 'All 7 stages visible at a glance. Click any stage to inspect its capabilities, business impact, and architecture tags.',
+        stageBadge: (n) => `Stage ${n} of 7 Selected`,
+        businessImpact: 'Business Impact',
+        coreCapabilities: 'Core Capabilities',
+        techTags: 'Technical / Architecture Tags',
+        prevStage: 'Previous Stage',
+        nextStage: 'Next Stage',
+        ticketHubTitle: 'Employee Helpdesk & Ticket Hub — Live Preview',
+        ticketHubSubtitle: 'Interactive simulation demonstrating how employees raise, auto-route, and track IT, HR, Payroll, or Admin tickets.',
+        slaLiveBadge: 'Auto-Routing & SLA Active',
+        ticketFormTitle: 'Submit a Demo Ticket',
+        ticketFormSubtitle: 'Auto-routes & assigns SLA timer',
+        lblCategory: 'Category',
+        lblPriority: 'Priority',
+        lblSubject: 'Subject',
+        phSubject: 'e.g., March payslip HRA mismatch',
+        lblDesc: 'Description',
+        phDesc: 'Brief details about your issue or request...',
+        btnSubmitTicket: 'Submit Ticket',
+        allStatuses: 'All Statuses',
+        noTickets: 'No tickets match the selected status filter.',
+        slaDone: 'Completed',
+        justNow: 'Just now',
+        toastCreated: (id, team) => `Ticket ${id} created & auto-routed to ${team}.`,
+        toastUpdated: (id, st) => `Ticket ${id} status updated to "${st}".`,
+        archTitle: 'System Architecture & Tech Stack',
+        archSubtitle: 'Click any architectural layer below to inspect its security, governance, and implementation details.',
+        matrixTitle: 'Filterable Feature Matrix',
+        matrixSubtitle: 'Explore and filter capabilities across all 7 integrated HRMS modules.',
+        footerLeft: 'Gretex One Seluction — Enterprise HRMS Architecture & Modules Blueprint',
+        footerRight: 'v2.0 Interactive • Hire-to-Retire • India Statutory Compliance Ready',
+        filterLabels: {
+          all: 'All (7)',
+          core: 'Core HR',
+          onboarding: 'Onboarding',
+          attendance: 'Attendance',
+          payroll: 'Payroll',
+          pms_exit: 'PMS & Exit',
+          helpdesk: 'Helpdesk / Support'
+        }
+      },
+      hi: {
+        nav: { lifecycle: 'Lifecycle', ticketHub: 'Ticket Hub', techStack: 'Tech Stack', featureMatrix: 'Feature Matrix' },
+        heroBadge: 'ENTERPRISE-GRADE & SCALABLE SAAS ARCHITECTURE',
+        heroSubtitle: 'Hire-to-Retire Employee Lifecycle & Technical Blueprint. Sirf attendance ya salary tool nahi — joining se lekar exit tak puri journey ka automated visual architecture.',
+        powerCards: [
+          { badge: 'END-TO-END', title: '7 Integrated Modules', desc: 'Complete Hire-to-Retire + Helpdesk', icon: 'boxes', color: 'indigo' },
+          { badge: 'GOVERNANCE', title: '100% Audit-Ready', desc: 'Effective-Dated & Locked Payroll', icon: 'shield', color: 'emerald' },
+          { badge: 'ENTERPRISE', title: 'Multi-Org Native', desc: 'GCSL, GSBL, GIL & unlimited entities', icon: 'building', color: 'amber' },
+          { badge: 'HELPDESK', title: '24/7 SLA Helpdesk', desc: 'Auto-routed IT, HR, Payroll & Admin tickets', icon: 'lifebuoy', color: 'teal' }
+        ],
+        lifecycleTitle: 'Interactive Hire-to-Retire Lifecycle',
+        lifecycleSubtitle: 'Sabhi 7 stages ek hi screen par. Kisi bhi stage par click karke uske capabilities, impact aur tags dekhein.',
+        stageBadge: (n) => `Stage ${n} of 7 Selected`,
+        businessImpact: 'Business Impact (Kyun zaroori hai?)',
+        coreCapabilities: 'Core Capabilities',
+        techTags: 'Technical / Architecture Tags',
+        prevStage: 'Previous Stage',
+        nextStage: 'Next Stage',
+        ticketHubTitle: 'Employee Helpdesk & Ticket Hub — Live Preview',
+        ticketHubSubtitle: 'Live demo: Dekhein employee kaise IT, HR, Payroll ya Admin ke liye ticket raise, auto-route aur track kar sakta hai.',
+        slaLiveBadge: 'Auto-Routing & SLA Active',
+        ticketFormTitle: 'Submit a Demo Ticket',
+        ticketFormSubtitle: 'Sahi team ko auto-route + SLA timer',
+        lblCategory: 'Category',
+        lblPriority: 'Priority',
+        lblSubject: 'Subject',
+        phSubject: 'e.g., March payslip HRA mismatch',
+        lblDesc: 'Description',
+        phDesc: 'Apne issue ya query ki short details likhein...',
+        btnSubmitTicket: 'Submit Ticket',
+        allStatuses: 'All Statuses',
+        noTickets: 'Is status filter me koi ticket nahi mila.',
+        slaDone: 'Completed',
+        justNow: 'Abhi',
+        toastCreated: (id, team) => `Ticket ${id} ban gaya aur ${team} ko auto-route ho gaya.`,
+        toastUpdated: (id, st) => `Ticket ${id} ka status "${st}" ho gaya.`,
+        archTitle: 'System Architecture & Tech Stack',
+        archSubtitle: 'Kisi bhi layer par click karke uski security, governance aur implementation details dekhein.',
+        matrixTitle: 'Filterable Feature Matrix',
+        matrixSubtitle: 'Category ke hisab se sabhi 7 integrated HRMS modules ko filter aur compare karein.',
+        footerLeft: 'Gretex One Seluction — Enterprise HRMS Architecture & Modules Blueprint',
+        footerRight: 'v2.0 Interactive • Hire-to-Retire • India Statutory Compliance Ready',
+        filterLabels: {
+          all: 'All (7)',
+          core: 'Core HR',
+          onboarding: 'Onboarding',
+          attendance: 'Attendance',
+          payroll: 'Payroll',
+          pms_exit: 'PMS & Exit',
+          helpdesk: 'Helpdesk / Support'
+        }
+      }
+    };
+
+    // --- 7 Lifecycle Modules Data ---
+    const STAGES = [
+      {
+        id: 1,
+        code: '01',
+        short: 'Core HR & DB',
+        title: { en: 'Core HR & Employee Database', hi: 'Core HR & Employee Database' },
+        subtitle: { en: 'Single source of truth for employee master data & multi-entity governance.', hi: 'Employee master data aur multi-entity governance ka single source of truth.' },
+        category: 'core',
+        categoryLabel: 'Core HR',
+        accent: 'indigo',
+        icon: 'users',
+        impact: {
+          en: 'Establishes clean, effective-dated, multi-org employee records so downstream payroll, compliance, and analytics stay 100% accurate.',
+          hi: 'Clean, effective-dated aur multi-org data se payroll, compliance aur reports 100% accurate rehte hain.'
+        },
+        capabilities: [
+          { en: 'Centralized employee profiles with KYC (Aadhaar, PAN, Bank) & emergency contacts', hi: 'Centralized profile: KYC (Aadhaar, PAN, Bank) aur emergency contacts ek jagah' },
+          { en: 'Multi-Org / Entity support for GCSL, GSBL, GIL & sister companies', hi: 'Multi-Org support: GCSL, GSBL, GIL aur unlimited sister entities' },
+          { en: 'Effective-dated history for promotions, transfers & salary revisions', hi: 'Effective-dated history: promotion, transfer, salary hike bina purana data overwrite kiye' },
+          { en: 'Interactive visual Org Chart with live reporting hierarchies', hi: 'Visual Org Chart jisse reporting hierarchy clearly dikhe' }
+        ],
+        tags: ['PostgreSQL', 'Effective-Dated', 'Multi-Tenant', 'PII AES-256', 'Org Chart API']
+      },
+      {
+        id: 2,
+        code: '02',
+        short: 'Onboarding',
+        title: { en: 'Onboarding & Document Automation', hi: 'Onboarding & Document Automation' },
+        subtitle: { en: 'Paperless pre-boarding, one-click letters & cross-team induction checklists.', hi: 'Paperless pre-boarding, auto letter generation aur IT/Admin/HR checklists.' },
+        category: 'onboarding',
+        categoryLabel: 'Onboarding',
+        accent: 'purple',
+        icon: 'file',
+        impact: {
+          en: 'Cuts HR onboarding turnaround time by 70% while delivering a seamless, compliant Day-1 experience for new hires.',
+          hi: 'Manual paperwork aur follow-ups 70% kam karta hai aur new joiner ko professional Day-1 experience deta hai.'
+        },
+        capabilities: [
+          { en: 'Candidate self-service pre-boarding portal for document uploads', hi: 'Pre-boarding portal jahan candidate joining se pehle documents upload kare' },
+          { en: 'One-click Offer, Appointment, Confirmation & Increment letter generation', hi: 'One-click Offer, Appointment, Confirmation & Increment letter templates' },
+          { en: 'Digital e-sign workflow with immutable document archival', hi: 'Digital e-sign workflow aur secure document vault' },
+          { en: 'Task checklists assigned to HR, Admin, IT (laptop/email) & Managers', hi: 'HR, Admin, IT aur Manager ke liye coordinated induction checklist' }
+        ],
+        tags: ['PDF Engine', 'E-Sign Webhook', 'Template Vars', 'S3 Vault', 'Checklist Flow']
+      },
+      {
+        id: 3,
+        code: '03',
+        short: 'Attendance & Leave',
+        title: { en: 'Attendance, Shift & Leave Engine', hi: 'Attendance, Shift & Leave Engine' },
+        subtitle: { en: 'Automated time tracking, shift rosters, grace rules & leave accruals.', hi: 'Automated biometric/geo attendance, shift rosters aur leave accrual engine.' },
+        category: 'attendance',
+        categoryLabel: 'Attendance',
+        accent: 'emerald',
+        icon: 'calendar',
+        impact: {
+          en: 'Eliminates month-end reconciliation delays by directly syncing verified attendance, LOP, and overtime into payroll.',
+          hi: 'Verified attendance, LOP aur overtime seedha payroll se sync hota hai — month-end delays khatam.'
+        },
+        capabilities: [
+          { en: 'Biometric sync, web check-in & mobile Geo-fencing with selfie capture', hi: 'Biometric sync, web check-in aur mobile Geo-fencing + selfie attendance' },
+          { en: 'Configurable Day/Night/Rotational shifts, grace time & late-mark rules', hi: 'Day/Night/Rotational shifts, grace period aur late-mark penalties' },
+          { en: 'Automated CL, SL & EL accrual, carry-forward & encashment rules', hi: 'CL, SL, EL auto-accrual, carry-forward aur encashment rules' },
+          { en: 'Location-wise holiday calendars & multi-level approval workflows', hi: 'Location-wise holiday calendars aur multi-level manager/HR approvals' }
+        ],
+        tags: ['Geo-Fence SDK', 'Biometric API', 'Cron Accrual', 'Roster Engine', 'LOP Sync']
+      },
+      {
+        id: 4,
+        code: '04',
+        short: 'Payroll & Tax',
+        title: { en: 'Payroll & Statutory Compliance', hi: 'Payroll & Statutory Compliance' },
+        subtitle: { en: 'Zero-error monthly salary processing with India statutory compliance.', hi: 'Automated salary processing aur India statutory compliance (PF/ESI/PT/TDS).' },
+        category: 'payroll',
+        categoryLabel: 'Payroll',
+        accent: 'amber',
+        icon: 'wallet',
+        impact: {
+          en: 'Protects the organization from statutory penalties while Monthly Payroll Locking ensures financial & audit integrity.',
+          hi: 'PF/ESI/PT/TDS mistakes aur penalties se bachata hai. Payroll Locking audit integrity ensure karti hai.'
+        },
+        capabilities: [
+          { en: 'Automated salary runs factoring attendance, LOP, bonuses & deductions', hi: 'Attendance, LOP, bonus aur deductions par based automated salary run' },
+          { en: 'Monthly Payroll Locking (back-dated edits flow cleanly into arrears)', hi: 'Payroll Locking: approved month lock ho jata hai, changes arrears me jate hain' },
+          { en: 'Statutory compliance: PF, ESI, PT, TDS tax slabs & Form 16 generation', hi: 'PF, ESI, Professional Tax, TDS calculation aur Form 16 auto-generation' },
+          { en: 'Self-service payslips, 80C/HRA declarations & expense reimbursements', hi: 'Payslips, 80C/HRA tax declarations aur expense/travel reimbursements' }
+        ],
+        tags: ['Payroll Lock', 'Arrears Engine', 'PF/ESI/PT/TDS', 'Form 16 PDF', 'Audit Trail']
+      },
+      {
+        id: 5,
+        code: '05',
+        short: 'PMS & Appraisal',
+        title: { en: 'Performance Management (PMS) & Appraisal', hi: 'Performance Management (PMS) & Appraisal' },
+        subtitle: { en: 'Continuous goal tracking, 360° feedback & fair increment calibration.', hi: 'KRAs/KPIs tracking, 360° feedback aur transparent appraisal cycles.' },
+        category: 'pms_exit',
+        categoryLabel: 'PMS & Exit',
+        accent: 'rose',
+        icon: 'trending',
+        impact: {
+          en: 'Drives high-performance culture by linking transparent KRAs/KPIs directly to appraisal ratings and salary revisions.',
+          hi: 'Transparent KRAs/KPIs aur 360° reviews ko directly appraisals aur increments se link karta hai.'
+        },
+        capabilities: [
+          { en: 'Quarterly & annual KRA/KPI goal setting aligned with team targets', hi: 'Company targets ke saath aligned quarterly/annual KRA & KPI setting' },
+          { en: 'Self-assessment, manager review & 360-degree peer feedback', hi: 'Self-assessment, manager review aur 360-degree feedback workflows' },
+          { en: 'Rating normalization & bell-curve appraisal calibration', hi: 'Rating normalization aur bell-curve appraisal calibration' },
+          { en: 'Seamless handoff to Payroll for increment letters & arrears', hi: 'Approved hikes ka direct handoff Payroll & increment letter engine ko' }
+        ],
+        tags: ['KRA Matrix', '360° Cycles', 'Bell Curve', 'Increment Sync', 'Analytics']
+      },
+      {
+        id: 6,
+        code: '06',
+        short: 'Exit & FnF',
+        title: { en: 'Exit Management & Full & Final (FnF)', hi: 'Exit Management & Full & Final (FnF)' },
+        subtitle: { en: 'Structured offboarding, asset recovery & compliant final settlements.', hi: 'Smooth resignation tracking, no-dues clearance aur FnF calculation.' },
+        category: 'pms_exit',
+        categoryLabel: 'PMS & Exit',
+        accent: 'sky',
+        icon: 'logout',
+        impact: {
+          en: 'Safeguards company assets and ensures timely, dispute-free settlements with automated Relieving & Experience letters.',
+          hi: 'IT asset recovery aur dues clear karke dispute-free FnF aur timely Relieving letters deta hai.'
+        },
+        capabilities: [
+          { en: 'Digital resignation portal with automated notice period & buyout rules', hi: 'Digital resignation portal aur automated notice period / buyout tracking' },
+          { en: 'Department-wise No-Dues clearance (IT assets, Admin, Finance)', hi: 'IT assets, Admin aur Finance ke liye department-wise clearance checklist' },
+          { en: 'Automated FnF settlement (leave encashment, gratuity, recoveries)', hi: 'Leave encashment, gratuity aur recoveries ke saath auto FnF settlement' },
+          { en: 'One-click Relieving & Experience letters with audit archive', hi: 'Relieving & Experience letters auto-generate aur audit archive me save' }
+        ],
+        tags: ['No-Dues Flow', 'FnF Calc', 'Asset Sync', 'RBAC Archive', 'Exit Survey']
+      },
+      {
+        id: 7,
+        code: '07',
+        short: 'Ticket & Query Hub',
+        title: { en: 'Ticket & Query Hub (Employee Helpdesk)', hi: 'Ticket & Query Hub (Employee Helpdesk)' },
+        subtitle: { en: 'Centralized internal helpdesk with auto-routing & SLA escalation timers.', hi: 'Auto-routing aur SLA escalation timers ke saath centralized employee helpdesk.' },
+        category: 'helpdesk',
+        categoryLabel: 'Helpdesk / Support',
+        accent: 'teal',
+        icon: 'lifebuoy',
+        impact: {
+          en: 'Eliminates lost emails/chats by tracking every IT, HR, Payroll, and Admin query from creation to SLA-backed resolution.',
+          hi: 'Emails/WhatsApp me khone wale issues ko track karke SLA ke andar IT, HR, Payroll aur Admin teams se resolve karwata hai.'
+        },
+        capabilities: [
+          { en: 'One-click ticket submission from Web/Mobile with attachments', hi: 'Web/Mobile se screenshot attachments ke saath instant ticket creation' },
+          { en: 'Auto-routing by category (IT, HR, Payroll, Admin & Facilities)', hi: 'Category select karte hi sahi specialist team ko automatic routing' },
+          { en: 'Priority-based SLA countdown timers & escalation alerts', hi: 'Priority ke hisab se SLA timer aur delay par auto-escalation alerts' },
+          { en: 'Full Open → In Progress → Resolved → Closed audit history', hi: 'Open → In Progress → Resolved → Closed status tracking aur HR notes' }
+        ],
+        tags: ['Auto-Router', 'SLA Worker', 'WebSockets', 'Audit Log', 'CSAT Rating']
+      }
+    ];
+
+    // --- Architecture / Tech Stack Layers ---
+    const TECH_LAYERS = [
+      {
+        id: 0,
+        badge: 'LAYER 01',
+        title: { en: 'Frontend & Portals', hi: 'Frontend & Portals' },
+        desc: { en: 'ESS, MSS & Mobile App with Geo-fenced Check-in.', hi: 'ESS, MSS & Mobile App Geo-fencing attendance ke saath.' },
+        tags: ['React / Next.js', 'Tailwind UI', 'Mobile PWA'],
+        accent: 'indigo',
+        icon: 'layout',
+        detail: {
+          en: 'Role-scoped web and mobile interfaces for Employees (ESS), Managers (MSS), and HR Admins. Optimized for low-latency dashboards, payslip downloads, and verified geo-fenced selfie check-ins.',
+          hi: 'Employee (ESS), Manager (MSS) aur HR Admin ke liye alag role-based clean interfaces. Mobile app se geo-fenced selfie check-in aur instant payslip/ticket access.'
+        }
+      },
+      {
+        id: 1,
+        badge: 'LAYER 02',
+        title: { en: 'API Gateway, Auth & RBAC', hi: 'API Gateway, Auth & RBAC' },
+        desc: { en: 'Zero-trust RBAC permissions & immutable Audit Logs.', hi: 'Strict RBAC permissions aur har action ka Audit Log.' },
+        tags: ['JWT / SSO', 'RBAC Policy', 'Audit Logs'],
+        accent: 'amber',
+        icon: 'lock',
+        detail: {
+          en: 'Every API call is verified via SSO/JWT and granular Role-Based Access Control (Super Admin, HR Admin, Payroll Manager, Line Manager, Employee). Sensitive edits automatically write immutable audit logs.',
+          hi: 'Har API request SSO/JWT aur RBAC policy se check hoti hai. Salary ya bank detail me koi bhi edit hone par complete immutable Audit Log save hota hai.'
+        }
+      },
+      {
+        id: 2,
+        badge: 'LAYER 03',
+        title: { en: 'Core Domain Engines', hi: 'Core Domain Engines' },
+        desc: { en: 'Leave, Shift, Payroll, PF/ESI/TDS, FnF & SLA queues.', hi: 'Leave, Shift, Payroll, PF/ESI/TDS, FnF & SLA queues.' },
+        tags: ['Rule Engine', 'Async Workers', 'Webhooks'],
+        accent: 'purple',
+        icon: 'cog',
+        detail: {
+          en: 'Isolated domain services run automated leave accruals, shift late-mark rules, statutory PF/ESI/PT/TDS computations, arrears adjustments, FnF calculations, and Helpdesk SLA escalation timers.',
+          hi: 'Leave accrual, shift penalties, PF/ESI/PT/TDS calculations, arrears, Exit FnF aur Ticket Hub ke SLA escalation timers isolated engines me execute hote hain.'
+        }
+      },
+      {
+        id: 3,
+        badge: 'LAYER 04',
+        title: { en: 'Database & Security', hi: 'Database & Security' },
+        desc: { en: 'Effective-dated history, PII AES-256 & Payroll Lock.', hi: 'Effective-dated history, PII encryption & Payroll Lock.' },
+        tags: ['PostgreSQL', 'AES-256 PII', 'Payroll Lock'],
+        accent: 'emerald',
+        icon: 'database',
+        detail: {
+          en: 'Multi-tenant relational storage with effective-dated history tables that never overwrite historical compensation. PII columns (Aadhaar, PAN, Salary) are encrypted with AES-256, and closed payroll periods are locked read-only.',
+          hi: 'Effective-dated tables purane records ko overwrite nahi hone deti. Aadhaar, PAN aur Salary AES-256 encrypted rehte hain aur locked payroll months read-only ho jate hain.'
+        }
+      }
+    ];
+
+    // --- Ticket Queue Demo Data ---
+    let tickets = [
+      {
+        id: 'GRX-1042',
+        category: 'Payroll & Tax',
+        assignee: 'Payroll Desk',
+        priority: 'High',
+        sla: '2h 15m left',
+        status: 'In Progress',
+        subject: { en: 'HRA exemption not reflected in March payslip', hi: 'March payslip me HRA exemption update nahi hua' },
+        desc: { en: 'Uploaded updated rent receipts; awaiting Payroll Desk verification.', hi: 'Revised rent receipts upload kar diye hain; verification pending.' },
+        updated: '10m ago'
+      },
+      {
+        id: 'GRX-1041',
+        category: 'IT Support',
+        assignee: 'IT Infra Team',
+        priority: 'Urgent',
+        sla: '1h 20m left',
+        status: 'Open',
+        subject: { en: 'VPN certificate expired on workstation', hi: 'Laptop VPN certificate expire ho gaya hai' },
+        desc: { en: 'Unable to connect to internal ERP after latest OS restart.', hi: 'OS restart ke baad internal ERP connect nahi ho raha.' },
+        updated: '22m ago'
+      },
+      {
+        id: 'GRX-1039',
+        category: 'HR & Policy',
+        assignee: 'HR Ops',
+        priority: 'Medium',
+        sla: '8h 40m left',
+        status: 'Resolved',
+        subject: { en: 'Earned leave carry-forward balance check', hi: 'Earned leave carry-forward balance verification' },
+        desc: { en: 'Annual policy sync completed; 4.5 EL credited accurately.', hi: 'Annual policy sync ho gaya; 4.5 EL credit ho chuke hain.' },
+        updated: '2h ago'
+      }
+    ];
+
+    // --- Color Helpers ---
+    const ACCENTS = {
+      indigo:  { bg: 'bg-indigo-500',  soft: 'bg-indigo-50 dark:bg-indigo-500/15',  text: 'text-indigo-600 dark:text-indigo-400',  border: 'border-indigo-200 dark:border-indigo-500/30',  ring: 'ring-indigo-500/30' },
+      purple:  { bg: 'bg-purple-500',  soft: 'bg-purple-50 dark:bg-purple-500/15',  text: 'text-purple-600 dark:text-purple-400',  border: 'border-purple-200 dark:border-purple-500/30',  ring: 'ring-purple-500/30' },
+      emerald: { bg: 'bg-emerald-500', soft: 'bg-emerald-50 dark:bg-emerald-500/15', text: 'text-emerald-600 dark:text-emerald-400', border: 'border-emerald-200 dark:border-emerald-500/30', ring: 'ring-emerald-500/30' },
+      amber:   { bg: 'bg-amber-500',   soft: 'bg-amber-50 dark:bg-amber-500/15',   text: 'text-amber-600 dark:text-amber-400',   border: 'border-amber-200 dark:border-amber-500/30',   ring: 'ring-amber-500/30' },
+      rose:    { bg: 'bg-rose-500',    soft: 'bg-rose-50 dark:bg-rose-500/15',    text: 'text-rose-600 dark:text-rose-400',    border: 'border-rose-200 dark:border-rose-500/30',    ring: 'ring-rose-500/30' },
+      sky:     { bg: 'bg-sky-500',     soft: 'bg-sky-50 dark:bg-sky-500/15',     text: 'text-sky-600 dark:text-sky-400',     border: 'border-sky-200 dark:border-sky-500/30',     ring: 'ring-sky-500/30' },
+      teal:    { bg: 'bg-teal-500',    soft: 'bg-teal-50 dark:bg-teal-500/15',    text: 'text-teal-600 dark:text-teal-400',    border: 'border-teal-200 dark:border-teal-500/30',    ring: 'ring-teal-500/30' }
+    };
+
+    const STATUS_STYLES = {
+      'Open':        'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+      'In Progress': 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
+      'Resolved':    'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+      'Closed':      'bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700'
+    };
+
+    const ROUTE_MAP = {
+      'IT Support': 'IT Infra Team',
+      'HR & Policy': 'HR Ops',
+      'Payroll & Tax': 'Payroll Desk',
+      'Admin & Facilities': 'Admin Desk'
+    };
+
+    const SLA_MAP = {
+      'Low': '24h left',
+      'Medium': '12h left',
+      'High': '4h left',
+      'Urgent': '2h left'
+    };
+
+    function tVal(obj) {
+      return (obj && typeof obj === 'object') ? (obj[currentLang] || obj.en) : obj;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      const iconEl = document.getElementById('toastIcon');
+      const msgEl = document.getElementById('toastMessage');
+      iconEl.innerHTML = ICONS.check;
+      msgEl.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+
+    // --- Render Static Copy & Power Cards ---
+    function renderStaticUI() {
+      const c = COPY[currentLang];
+
+      document.getElementById('navLifecycle').textContent = c.nav.lifecycle;
+      document.getElementById('navTicketHub').textContent = c.nav.ticketHub;
+      document.getElementById('navTechStack').textContent = c.nav.techStack;
+      document.getElementById('navFeatureMatrix').textContent = c.nav.featureMatrix;
+
+      const enBtn = document.getElementById('langEnBtn');
+      const hiBtn = document.getElementById('langHiBtn');
+      const activeToggle = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm';
+      const inactiveToggle = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+      enBtn.className = currentLang === 'en' ? activeToggle : inactiveToggle;
+      hiBtn.className = currentLang === 'hi' ? activeToggle : inactiveToggle;
+
+      document.getElementById('heroBadge').textContent = c.heroBadge;
+      document.getElementById('heroSubtitle').textContent = c.heroSubtitle;
+
+      document.getElementById('powerCardsGrid').innerHTML = c.powerCards.map(card => {
+        const a = ACCENTS[card.color];
+        return `
+          <div class="p-4 rounded-2xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-sm hover:border-indigo-400/60 transition">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-9 h-9 rounded-xl ${a.soft} ${a.text} flex items-center justify-center shrink-0">
+                ${ICONS[card.icon]}
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.soft} ${a.text} border ${a.border}">${card.badge}</span>
+            </div>
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${card.title}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${card.desc}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('lifecycleTitle').textContent = c.lifecycleTitle;
+      document.getElementById('lifecycleSubtitle').textContent = c.lifecycleSubtitle;
+      document.getElementById('stageBadge').textContent = c.stageBadge(activeStageId);
+
+      document.getElementById('ticketHubTitle').textContent = c.ticketHubTitle;
+      document.getElementById('ticketHubSubtitle').textContent = c.ticketHubSubtitle;
+      document.getElementById('slaLiveBadge').textContent = c.slaLiveBadge;
+      document.getElementById('ticketFormTitle').textContent = c.ticketFormTitle;
+      document.getElementById('ticketFormSubtitle').textContent = c.ticketFormSubtitle;
+      document.getElementById('lblCategory').textContent = c.lblCategory;
+      document.getElementById('lblPriority').textContent = c.lblPriority;
+      document.getElementById('lblSubject').textContent = c.lblSubject;
+      document.getElementById('ticketSubject').placeholder = c.phSubject;
+      document.getElementById('lblDesc').textContent = c.lblDesc;
+      document.getElementById('ticketDesc').placeholder = c.phDesc;
+      document.getElementById('btnSubmitTicket').textContent = c.btnSubmitTicket;
+      const filterSel = document.getElementById('ticketStatusFilter');
+      if (filterSel && filterSel.options.length > 0) {
+        filterSel.options[0].textContent = c.allStatuses;
+      }
+
+      document.getElementById('archTitle').textContent = c.archTitle;
+      document.getElementById('archSubtitle').textContent = c.archSubtitle;
+      document.getElementById('matrixTitle').textContent = c.matrixTitle;
+      document.getElementById('matrixSubtitle').textContent = c.matrixSubtitle;
+      document.getElementById('footerLeft').textContent = c.footerLeft;
+      document.getElementById('footerRight').textContent = c.footerRight;
+    }
+
+    // --- Render 7-Stage Lifecycle Timeline ---
+    function renderTimeline() {
+      const container = document.getElementById('timelineContainer');
+      container.innerHTML = STAGES.map((stage, idx) => {
+        const isActive = stage.id === activeStageId;
+        const a = ACCENTS[stage.accent];
+        const isLast = idx === STAGES.length - 1;
+        return `
+          <button type="button" onclick="selectStage(${stage.id})" class="w-full h-full text-left p-3.5 rounded-xl border transition-all duration-200 flex flex-col justify-between focus:outline-none ${
+            isActive
+              ? `${a.soft} border-indigo-500 ring-2 ${a.ring} shadow-md -translate-y-0.5`
+              : `bg-slate-50 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 hover:border-indigo-400 hover:bg-white dark:hover:bg-slate-800/80`
+          }">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  isActive ? `${a.bg} text-white shadow-sm` : `bg-white dark:bg-slate-800 ${a.text} border border-slate-200 dark:border-slate-700`
+                }">
+                  ${ICONS[stage.icon]}
+                </div>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                  isActive ? `${a.bg} text-white` : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+                }">${stage.code}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 dark:text-white leading-snug">${stage.short}</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">${stage.categoryLabel}</p>
+            </div>
+            <div class="mt-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between">
+              <span class="text-[10px] font-semibold ${isActive ? a.text : 'text-slate-400 dark:text-slate-500'}">${isActive ? 'Selected' : 'Inspect'}</span>
+              <span class="${isLast ? 'text-emerald-500' : 'text-slate-400 dark:text-slate-600'}">${isLast ? ICONS.check : ICONS.arrowRight}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // --- Render Stage Inspector Panel ---
+    function renderInspector() {
+      const c = COPY[currentLang];
+      const stage = STAGES.find(s => s.id === activeStageId) || STAGES[0];
+      const a = ACCENTS[stage.accent];
+      document.getElementById('stageBadge').textContent = c.stageBadge(stage.id);
+
+      document.getElementById('inspectorPanel').innerHTML = `
+        <div class="animate-fade-slide grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+          <!-- Left: Title, Subtitle, Impact, Tags -->
+          <div class="lg:col-span-5 space-y-5 lg:border-r border-slate-200 dark:border-slate-800 lg:pr-6">
+            <div class="flex items-start gap-3.5">
+              <div class="w-12 h-12 rounded-xl ${a.bg} text-white flex items-center justify-center shrink-0 shadow-md">
+                ${ICONS[stage.icon]}
+              </div>
+              <div>
+                <span class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${a.soft} ${a.text} border ${a.border} mb-1">Stage ${stage.code} &bull; ${stage.categoryLabel}</span>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">${tVal(stage.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${tVal(stage.subtitle)}</p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800">
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">${c.businessImpact}</h4>
+              <p class="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">${tVal(stage.impact)}</p>
+            </div>
+
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">${c.techTags}</h4>
+              <div class="flex flex-wrap gap-2">
+                ${stage.tags.map(tag => `<span class="text-xs font-medium px-2.5 py-1 rounded-lg ${a.soft} ${a.text} border ${a.border}">${tag}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Bulleted Core Capabilities + Prev/Next -->
+          <div class="lg:col-span-7 flex flex-col justify-between">
+            <div>
+              <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">${c.coreCapabilities}</h4>
+              <ul class="space-y-3">
+                ${stage.capabilities.map(cap => `
+                  <li class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800">
+                    <span class="w-5 h-5 rounded-full ${a.soft} ${a.text} flex items-center justify-center shrink-0 mt-0.5">${ICONS.check}</span>
+                    <span class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${tVal(cap)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <button type="button" onclick="selectStage(${stage.id === 1 ? 7 : stage.id - 1})" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400 transition">
+                ${ICONS.chevronLeft} ${c.prevStage}
+              </button>
+              <button type="button" onclick="selectStage(${stage.id === 7 ? 1 : stage.id + 1})" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 transition">
+                ${c.nextStage} ${ICONS.chevronRight}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectStage(id) {
+      activeStageId = id;
+      renderTimeline();
+      renderInspector();
+    }
+
+    // --- Render Ticket Queue ---
+    function renderTickets() {
+      const c = COPY[currentLang];
+      const filterStatus = document.getElementById('ticketStatusFilter').value;
+      const summaryEl = document.getElementById('ticketSummaryPills');
+      const listEl = document.getElementById('ticketQueueList');
+
+      const counts = { Open: 0, 'In Progress': 0, Resolved: 0, Closed: 0 };
+      tickets.forEach(t => { if (counts[t.status] !== undefined) counts[t.status]++; });
+
+      summaryEl.innerHTML = `
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Total: ${tickets.length}</span>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${STATUS_STYLES['Open']}">Open: ${counts.Open}</span>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${STATUS_STYLES['In Progress']}">In Progress: ${counts['In Progress']}</span>
+        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${STATUS_STYLES['Resolved']}">Resolved: ${counts.Resolved}</span>
+      `;
+
+      const filtered = filterStatus === 'all' ? tickets : tickets.filter(t => t.status === filterStatus);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">${c.noTickets}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(t => `
+        <div class="animate-fade-slide p-4 rounded-xl bg-slate-50/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 hover:border-emerald-400/50 transition flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="min-w-0 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">${t.id}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${t.category} &rarr; ${t.assignee}</span>
+              <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                t.priority === 'Urgent' || t.priority === 'High'
+                  ? 'bg-rose-50 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300'
+                  : 'bg-slate-200/70 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+              }">${t.priority}</span>
+            </div>
+            <h4 class="font-semibold text-sm text-slate-900 dark:text-white truncate">${tVal(t.subject)}</h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">${tVal(t.desc)}</p>
+            <div class="flex items-center gap-3 text-[11px] text-slate-400 dark:text-slate-500 pt-0.5">
+              <span class="inline-flex items-center gap-1">${ICONS.clock} SLA: ${t.status === 'Resolved' || t.status === 'Closed' ? c.slaDone : t.sla}</span>
+              <span>&bull; ${t.updated}</span>
+            </div>
+          </div>
+
+          <div class="shrink-0">
+            <select aria-label="Update ticket status" onchange="changeTicketStatus('${t.id}', this.value)" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${STATUS_STYLES[t.status]}">
+              <option value="Open" ${t.status === 'Open' ? 'selected' : ''}>Open</option>
+              <option value="In Progress" ${t.status === 'In Progress' ? 'selected' : ''}>In Progress</option>
+              <option value="Resolved" ${t.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
+              <option value="Closed" ${t.status === 'Closed' ? 'selected' : ''}>Closed</option>
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeTicketStatus(id, newStatus) {
+      const target = tickets.find(t => t.id === id);
+      if (!target) return;
+      target.status = newStatus;
+      target.updated = COPY[currentLang].justNow;
+      renderTickets();
+      showToast(COPY[currentLang].toastUpdated(id, newStatus));
+    }
+
+    // --- Render Architecture & Tech Stack ---
+    function renderTechStack() {
+      const grid = document.getElementById('techStackGrid');
+      const detail = document.getElementById('techStackDetail');
+
+      grid.innerHTML = TECH_LAYERS.map((layer, idx) => {
+        const isActive = idx === activeTechIndex;
+        const a = ACCENTS[layer.accent];
+        return `
+          <button type="button" onclick="selectTechLayer(${idx})" class="text-left p-5 rounded-xl border transition-all duration-200 focus:outline-none ${
+            isActive
+              ? `${a.soft} border-indigo-500 ring-2 ${a.ring} shadow-md`
+              : `bg-slate-50/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-800 hover:border-indigo-400`
+          }">
+            <div class="flex items-center justify-between mb-3">
+              <div class="w-10 h-10 rounded-xl ${a.bg} text-white flex items-center justify-center shrink-0">
+                ${ICONS[layer.icon]}
+              </div>
+              <span class="text-[10px] font-bold uppercase tracking-wider ${a.text}">${layer.badge}</span>
+            </div>
+            <h3 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${tVal(layer.title)}</h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed">${tVal(layer.desc)}</p>
+            <div class="mt-3 flex flex-wrap gap-1.5">
+              ${layer.tags.map(tag => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">${tag}</span>`).join('')}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const active = TECH_LAYERS[activeTechIndex];
+      const a = ACCENTS[active.accent];
+      detail.innerHTML = `
+        <span class="w-8 h-8 rounded-lg ${a.soft} ${a.text} flex items-center justify-center shrink-0">${ICONS[active.icon]}</span>
+        <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 animate-fade-slide">
+          <span class="font-bold text-slate-900 dark:text-white">${active.badge} — ${tVal(active.title)}:</span> ${tVal(active.detail)}
+        </div>
+      `;
+    }
+
+    function selectTechLayer(idx) {
+      activeTechIndex = idx;
+      renderTechStack();
+    }
+
+    // --- Render Filterable Feature Matrix ---
+    function renderFeatureMatrix() {
+      const filtersEl = document.getElementById('matrixFilters');
+      const gridEl = document.getElementById('matrixGrid');
+      const labels = COPY[currentLang].filterLabels;
+
+      const filterKeys = ['all', 'core', 'onboarding', 'attendance', 'payroll', 'pms_exit', 'helpdesk'];
+      filtersEl.innerHTML = filterKeys.map(key => {
+        const isActive = activeMatrixFilter === key;
+        return `
+          <button type="button" onclick="setMatrixFilter('${key}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition border ${
+            isActive
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+              : 'bg-white dark:bg-[#0f172a] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+          }">${labels[key]}</button>
+        `;
+      }).join('');
+
+      const filtered = activeMatrixFilter === 'all'
+        ? STAGES
+        : STAGES.filter(s => s.category === activeMatrixFilter);
+
+      gridEl.innerHTML = filtered.map(stage => {
+        const a = ACCENTS[stage.accent];
+        return `
+          <div class="animate-fade-slide bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-400/60 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-3">
+                <div class="w-10 h-10 rounded-xl ${a.soft} ${a.text} flex items-center justify-center shrink-0">
+                  ${ICONS[stage.icon]}
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${a.soft} ${a.text} border ${a.border}">${stage.categoryLabel}</span>
+              </div>
+              <h3 class="font-bold text-base text-slate-900 dark:text-white mb-1">${stage.code}. ${tVal(stage.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">${tVal(stage.subtitle)}</p>
+              <ul class="space-y-2 mb-4">
+                ${stage.capabilities.map(cap => `
+                  <li class="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+                    <span class="${a.text} shrink-0 mt-0.5">${ICONS.check}</span>
+                    <span>${tVal(cap)}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-1.5">
+              ${stage.tags.slice(0, 3).map(tag => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${tag}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setMatrixFilter(key) {
+      activeMatrixFilter = key;
+      renderFeatureMatrix();
+    }
+
+    // --- Language Switcher ---
+    function setLanguage(lang) {
+      if (lang !== 'en' && lang !== 'hi') return;
+      currentLang = lang;
+      renderAll();
+    }
+
+    function renderAll() {
+      renderStaticUI();
+      renderTimeline();
+      renderInspector();
+      renderTickets();
+      renderTechStack();
+      renderFeatureMatrix();
+    }
+
+    // --- Event Listeners & Initialization ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // Dark / Light Mode Toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Ticket Status Filter
+      document.getElementById('ticketStatusFilter').addEventListener('change', renderTickets);
+
+      // Ticket Submit Form
+      document.getElementById('ticketForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const category = document.getElementById('ticketCategory').value;
+        const priority = document.getElementById('ticketPriority').value;
+        const subject = document.getElementById('ticketSubject').value.trim();
+        const desc = document.getElementById('ticketDesc').value.trim();
+        if (!subject) return;
+
+        const assignee = ROUTE_MAP[category] || 'HR Ops';
+        const nextNum = 1043 + tickets.length;
+        const newTicket = {
+          id: `GRX-${nextNum}`,
+          category,
+          assignee,
+          priority,
+          sla: SLA_MAP[priority] || '12h left',
+          status: 'Open',
+          subject,
+          desc: desc || `Auto-routed to ${assignee} with ${priority} priority SLA.`,
+          updated: COPY[currentLang].justNow
+        };
+
+        tickets.unshift(newTicket);
+        e.target.reset();
+        document.getElementById('ticketStatusFilter').value = 'all';
+        renderTickets();
+        showToast(COPY[currentLang].toastCreated(newTicket.id, assignee));
+      });
+
+      // Initial Render (all 5 core renderers)
+      renderAll();
+    });
+  </script>
+</body>
+</html>
